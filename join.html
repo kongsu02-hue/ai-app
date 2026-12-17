@@ -25,17 +25,22 @@
   </aside>
 
   <main id="main" class="content">
+    <div class="recruit-panel">
+      <div><span class="tag tag-red">모집중</span><strong>2027년 상반기 신규 회원 모집</strong><p>접수 기간 2026.12.15(화) ~ 2027.01.09(토) · 결과는 접수 후 7일 이내 개별 안내</p></div>
+      <div class="dday" id="dday" aria-live="polite"></div>
+    </div>
     <h2 id="guide">가입 안내</h2>
     <ol class="steps">
       <li><strong>신청서 작성</strong>아래 양식 제출</li>
-      <li><strong>운영진 검토</strong>3일 이내 연락</li>
+      <li><strong>운영진 검토</strong>7일 이내 연락</li>
       <li><strong>오리엔테이션</strong>정기모임 참석</li>
       <li><strong>활동 시작</strong>스터디·프로젝트 배정</li>
     </ol>
     <div class="info-box">
       <ul class="bullet">
         <li>모집 기간: 2026.12.15 ~ 2027.01.09</li>
-        <li>모집 대상: AI 앱 기획·개발·디자인에 관심 있는 누구나</li>
+        <li>모집 대상: AI 앱 기획·개발·디자인에 관심 있는 누구나 (전공·경력 무관)</li>
+        <li>가입 전 <a href="rules.html" style="color:var(--blue);font-weight:700">회칙</a>을 확인해 주세요.</li>
         <li>회비: (금액을 입력하세요) / 반기</li>
       </ul>
     </div>
@@ -59,7 +64,7 @@
         </select></div></div>
       <div class="form-row"><label for="motive">가입 동기 <em>*</em></label><div class="field"><textarea id="motive" name="motive" required></textarea></div></div>
       <div class="form-row"><label for="agree">개인정보 동의 <em>*</em></label><div class="field">
-        <label style="background:none;padding:0;font-weight:400"><input id="agree" type="checkbox" required style="width:auto;margin-right:6px">가입 심사 및 연락을 위한 개인정보 수집·이용에 동의합니다.</label></div></div>
+        <label style="background:none;padding:0;font-weight:400"><input id="agree" type="checkbox" required style="width:auto;margin-right:6px"><a href="rules.html" style="color:var(--blue)">회칙</a>에 동의하며, 가입 심사 및 연락을 위한 개인정보 수집·이용에 동의합니다.</label></div></div>
       <div class="form-actions"><button class="btn btn-navy" type="submit">신청서 제출</button></div>
       <p class="form-msg" id="form-msg" role="status"></p>
     </form>
@@ -69,6 +74,12 @@
 <div id="site-footer"></div>
 <script src="assets/common.js"></script>
 <script>
+  // 모집 마감 D-day
+  (function () {
+    var end = new Date("2027-01-09T23:59:59+09:00");
+    var days = Math.ceil((end - new Date()) / 86400000);
+    document.getElementById("dday").textContent = days > 0 ? "D-" + days : (days === 0 ? "D-DAY" : "마감");
+  })();
   // 제출 처리: 실제 접수처(구글 폼, 이메일 등)를 연결하기 전까지는 화면 안내만 표시합니다.
   document.getElementById("join-form").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -79,7 +90,7 @@
       return;
     }
     msg.style.color = "";
-    msg.textContent = "신청서가 접수되었습니다. 운영진이 3일 이내에 연락드리겠습니다.";
+    msg.textContent = "신청서가 접수되었습니다. 운영진이 7일 이내에 연락드리겠습니다.";
     this.reset();
   });
 </script>

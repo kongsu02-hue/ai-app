@@ -214,3 +214,32 @@ img, svg { display: block; }
 .masthead .notice-mark { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .table-wrap { overflow-x: auto; }
 .content p + p { margin-top: 10px; }
+
+/* 회칙 */
+.rules-head { border: 1px solid var(--line); border-top: 3px solid var(--navy); padding: 20px 24px; margin-bottom: 32px; text-align: center; }
+.rules-head strong { display: block; font-size: 22px; color: var(--navy); }
+.rules-head span { font-size: 14px; color: var(--gray-500); }
+.rules ol.items { counter-reset: it; margin: 6px 0 4px; }
+.rules ol.items > li { counter-increment: it; position: relative; padding-left: 26px; margin-bottom: 4px; }
+.rules ol.items > li::before { content: counter(it) "."; position: absolute; left: 4px; color: var(--navy); font-weight: 700; }
+.rules ol.sub-items { counter-reset: sub; margin: 4px 0; }
+.rules ol.sub-items > li { counter-increment: sub; position: relative; padding-left: 26px; }
+.rules ol.sub-items > li::before { content: counter(sub, hangul) "."; position: absolute; left: 4px; color: var(--gray-500); }
+.rules-toc { margin-top: 16px; border-top: 1px solid var(--line) !important; }
+.rules-toc a { font-size: 14px; padding: 9px 20px; color: var(--gray-700); }
+
+/* 모집 배너 */
+.recruit-bar { background: #fff4e5; border-bottom: 1px solid #f3d6a8; font-size: 15px; }
+.recruit-bar .container { display: flex; align-items: center; gap: 12px; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+.recruit-bar .badge { background: var(--accent); color: #fff; font-weight: 800; font-size: 13px; padding: 2px 8px; border-radius: 2px; }
+.recruit-bar a { margin-left: auto; font-weight: 700; color: var(--navy); text-decoration: underline; }
+.recruit-panel { display: flex; justify-content: space-between; align-items: center; gap: 16px; background: var(--blue-light); border: 1px solid #c7d8f3; border-left: 5px solid var(--accent); padding: 20px 24px; margin-bottom: 24px; border-radius: var(--radius); }
+.recruit-panel strong { font-size: 19px; color: var(--navy); }
+.recruit-panel .dday { font-size: 28px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+ol { list-style: none; }
+@media (max-width: 960px) {
+  .rules-toc { display: none; }
+  .recruit-bar { font-size: 13px; }
+  .recruit-bar .container { gap: 6px 10px; }
+  .recruit-panel { flex-direction: column; align-items: flex-start; }
+}

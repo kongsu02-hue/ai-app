@@ -24,12 +24,16 @@
         '<input id="q" type="search" placeholder="검색어를 입력하세요"><button type="submit">검색</button></form>' +
       '<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="gnb">메뉴</button>' +
     "</div>" +
-    '<nav class="gnb" id="gnb" aria-label="주 메뉴"><div class="container"><ul>' + nav + "</ul></div></nav></header>";
+    '<nav class="gnb" id="gnb" aria-label="주 메뉴"><div class="container"><ul>' + nav + "</ul></div></nav></header>" +
+    (page === "join" ? "" :
+    '<div class="recruit-bar" role="note"><div class="container"><span class="badge">모집중</span>' +
+      "<span>2027년 상반기 신규 회원 모집 · 2026.12.15 ~ 2027.01.09</span>" +
+      '<a href="join.html">가입 신청하기</a></div></div>');
 
   var footer =
     '<footer class="footer" id="footer">' +
       '<div class="footer-links"><div class="container"><ul>' +
-        '<li><a class="strong" href="#">개인정보처리방침</a></li><li><a href="#">이용약관</a></li><li><a href="about.html#rules">회칙</a></li><li><a href="join.html">가입 안내</a></li>' +
+        '<li><a class="strong" href="#">개인정보처리방침</a></li><li><a href="#">이용약관</a></li><li><a href="rules.html">회칙</a></li><li><a href="join.html">가입 안내</a></li>' +
       "</ul></div></div>" +
       '<div class="container footer-body"><div>' +
         '<span class="brand-text"><strong>원 AI앱 개발 동호회</strong></span>' +

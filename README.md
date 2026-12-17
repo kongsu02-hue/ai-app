@@ -10,7 +10,8 @@
 | `about.html` | 인사말, 비전, 조직도, 연혁, 회칙 |
 | `activities.html` | 주요 활동, 모임 일정, 프로젝트 현황 |
 | `notice.html` | 공지사항, 자료실, 자주 묻는 질문 |
-| `join.html` | 가입 안내, 가입 신청서 |
+| `rules.html` | 회칙 전문 (7장 29조, 부칙) |
+| `join.html` | 모집 안내(D-day), 가입 안내, 가입 신청서 |
 | `assets/style.css` | 공통 스타일 (색상은 `:root` 변수에서 변경) |
 | `assets/common.js` | 모든 페이지 공통 헤더·메뉴·푸터 |
 | `assets/logo.svg` | 동호회 로고 |
@@ -23,6 +24,7 @@
 
 - 푸터의 모임 장소·문의 이메일: `assets/common.js`
 - 회비 금액: `join.html`
+- 모집 기간: `assets/common.js`(상단 모집 배너)와 `join.html`(안내 문구, D-day 마감일)
 - 공지·일정·프로젝트 내용: 각 페이지의 표와 목록
 - 가입 신청서는 아직 실제 접수처와 연결되어 있지 않습니다. 구글 폼이나 이메일 등 접수 방법을 정하면 연결하세요.
 
