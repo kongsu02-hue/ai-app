@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="원 AI앱 개발 동호회 로고">
+  <circle cx="24" cy="24" r="21" fill="none" stroke="#0b2f5b" stroke-width="5"/>
+  <circle cx="24" cy="24" r="21" fill="none" stroke="#1d5fbf" stroke-width="5" stroke-dasharray="33 99" stroke-dashoffset="-8"/>
+  <path d="M15 30 L24 15 L33 30" fill="none" stroke="#0b2f5b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="18.5" y1="25" x2="29.5" y2="25" stroke="#0b2f5b" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="24" cy="15" r="3" fill="#1d5fbf"/>
+  <circle cx="15" cy="30" r="3" fill="#1d5fbf"/>
+  <circle cx="33" cy="30" r="3" fill="#1d5fbf"/>
+</svg>
