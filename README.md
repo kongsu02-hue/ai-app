@@ -12,6 +12,8 @@
 | `notice.html` | 공지사항, 자료실, 자주 묻는 질문 |
 | `rules.html` | 회칙 전문 (7장 29조, 부칙) |
 | `join.html` | 모집 안내(D-day), 가입 안내, 가입 신청서 |
+| `login.html`, `signup.html`, `mypage.html` | 로그인, 회원가입, 내 정보 (Firebase 인증) |
+| `assets/auth.js`, `assets/firebase-config.js` | 로그인 기능 코드와 Firebase 설정값 |
 | `assets/style.css` | 공통 스타일 (색상은 `:root` 변수에서 변경) |
 | `assets/common.js` | 모든 페이지 공통 헤더·메뉴·푸터 |
 | `assets/logo.svg` | 동호회 로고 |
@@ -30,3 +32,12 @@
 ## 참고
 
 정부·공공기관의 상징(문장, 기관명 등)은 사용하지 않았으며, 푸터에 민간 동호회 홈페이지임을 밝혀 두었습니다.
+
+## 회원가입·로그인 (Firebase) 설정
+
+1. https://console.firebase.google.com 에서 프로젝트를 만듭니다.
+2. Authentication > 로그인 방법에서 **이메일/비밀번호**와 **Google**을 사용 설정합니다.
+3. Authentication > 설정 > 승인된 도메인에 `kongsu02-hue.github.io`를 추가합니다.
+4. 프로젝트 설정 > 내 앱에서 웹 앱을 추가하고, 나오는 `firebaseConfig` 값을 `assets/firebase-config.js`에 붙여 넣습니다.
+
+설정 전에는 로그인·회원가입 화면이 "준비 중"으로 표시되고 버튼이 비활성화됩니다. 가입한 회원 목록은 Firebase 콘솔 > Authentication > 사용자에서 볼 수 있습니다.

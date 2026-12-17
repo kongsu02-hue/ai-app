@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 정보 | 원 AI앱 개발 동호회</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="mypage">
+<div id="site-header"></div>
+
+<div class="sub-visual"><div class="container">
+  <p class="breadcrumb"><span>홈</span><span>내 정보</span></p>
+  <h1>내 정보</h1>
+</div></div>
+<main id="main" class="auth-wrap">
+  <div class="auth-box" style="max-width:640px">
+    <h2>내 정보</h2>
+    <p class="auth-msg" id="welcome" role="status"></p>
+    <table class="my-table">
+      <caption class="sr-only">회원 정보</caption>
+      <tr><th scope="row">이름</th><td id="my-name">-</td></tr>
+      <tr><th scope="row">이메일</th><td id="my-email">-</td></tr>
+      <tr><th scope="row">가입 방식</th><td id="my-provider">-</td></tr>
+      <tr><th scope="row">가입일</th><td id="my-since">-</td></tr>
+    </table>
+    <a class="btn btn-navy btn-block" href="join.html#apply">동호회 가입 신청서 작성</a>
+    <div class="auth-links"><a href="#" id="logout-btn">로그아웃</a></div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="assets/common.js"></script>
+<script type="module" src="assets/auth.js"></script>
+</body>
+</html>

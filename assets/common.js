@@ -15,7 +15,8 @@
     '<a class="skip" href="#main">본문 바로가기</a>' +
     '<div class="masthead"><div class="container">' +
       '<span class="notice-mark"><i></i>이 누리집은 원 AI앱 개발 동호회의 공식 홈페이지입니다.</span>' +
-      '<ul class="util-links"><li><a href="join.html">회원가입</a></li><li><a href="notice.html">공지사항</a></li><li><a href="#footer">찾아오시는 길</a></li></ul>' +
+      '<ul class="util-links"><li><a href="notice.html">공지사항</a></li><li><a href="#footer">찾아오시는 길</a></li></ul>' +
+      '<ul class="util-links" id="auth-links"><li><a href="login.html">로그인</a></li><li><a href="signup.html">회원가입</a></li></ul>' +
     "</div></div>" +
     '<header class="header"><div class="container header-top">' +
       '<a class="brand" href="index.html"><img src="assets/logo.svg" width="48" height="48" alt="">' +
