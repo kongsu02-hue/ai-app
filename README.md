@@ -6,7 +6,7 @@
 
 | 파일 | 내용 |
 | --- | --- |
-| `index.html` | 메인 (비주얼, 바로가기, 공지·활동 소식, 주요 일정, 현황) |
+| `index.html` | 메인 (비주얼, 바로가기, 공지·활동 소식, 주요 일정, 앱 전시장, 레크리에이션, 행운권 추첨) |
 | `about.html` | 인사말, 비전, 조직도, 연혁, 회칙 |
 | `activities.html` | 주요 활동, 모임 일정, 프로젝트 현황 |
 | `notice.html` | 공지사항, 자료실, 자주 묻는 질문 |
@@ -14,6 +14,8 @@
 | `join.html` | 모집 안내(D-day), 가입 안내, 가입 신청서 |
 | `login.html`, `signup.html`, `mypage.html` | 로그인, 회원가입, 내 정보 (Firebase 인증) |
 | `assets/auth.js`, `assets/firebase-config.js` | 로그인 기능 코드와 Firebase 설정값 |
+| `assets/apps.js` | 메인 "개발 앱 전시장"에 보일 앱 목록 (비어 있으면 출품 안내 표시) |
+| `assets/fun.js` | 앱 전시장, 레크리에이션(돌림판·팀 나누기·발표 순서), 행운권 추첨 |
 | `assets/style.css` | 공통 스타일 (색상은 `:root` 변수에서 변경) |
 | `assets/common.js` | 모든 페이지 공통 헤더·메뉴·푸터 |
 | `assets/logo.svg` | 동호회 로고 |
@@ -41,3 +43,7 @@
 4. 프로젝트 설정 > 내 앱에서 웹 앱을 추가하고, 나오는 `firebaseConfig` 값을 `assets/firebase-config.js`에 붙여 넣습니다.
 
 설정 전에는 로그인·회원가입 화면이 "준비 중"으로 표시되고 버튼이 비활성화됩니다. 가입한 회원 목록은 Firebase 콘솔 > Authentication > 사용자에서 볼 수 있습니다.
+
+## 개발 앱 전시장에 앱 추가하기
+
+`assets/apps.js`의 `APPS` 배열에 항목을 추가하면 메인 화면에 카드가 생깁니다. 형식은 파일 안 주석을 참고하세요. 화면 이미지는 `assets/apps/` 폴더에 넣고 경로를 적습니다.
