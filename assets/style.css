@@ -306,3 +306,6 @@ ol { list-style: none; }
   .gallery-grid { grid-template-columns: 1fr; }
 }
 section[id], h2[id], h3[id] { scroll-margin-top: 150px; }
+.rules-pdf { display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 700; color: var(--blue); border: 1px solid var(--blue); padding: 6px 14px; border-radius: var(--radius); }
+.rules-pdf:hover { background: var(--blue-light); }
+.rules-head span { display: block; }
