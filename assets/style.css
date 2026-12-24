@@ -309,3 +309,4 @@ section[id], h2[id], h3[id] { scroll-margin-top: 150px; }
 .rules-pdf { display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 700; color: var(--blue); border: 1px solid var(--blue); padding: 6px 14px; border-radius: var(--radius); }
 .rules-pdf:hover { background: var(--blue-light); }
 .rules-head span { display: block; }
+@media (max-width: 600px) { .app-thumb { aspect-ratio: 16 / 5; font-size: 32px; } }
