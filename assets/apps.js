@@ -52,5 +52,12 @@ window.APPS = [
     tags: ["시연 영상", "Claude Code"],
     status: "체험판",
     link: "demo/demo-video.html"
+  },
+  {
+    name: "총동문회 행사 홈페이지",
+    desc: "명지대학원 보안·안보학과 총동문회의 송년의 밤, 신년 등산 같은 행사 안내와 사진, 초대장, 행운권 추첨을 모은 홈페이지입니다.",
+    tags: ["행사 안내", "홈페이지"],
+    status: "출시",
+    link: "https://kongsu02-hue.github.io/mju2026/"
   }
 ];
