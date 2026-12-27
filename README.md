@@ -18,6 +18,9 @@
 | `assets/fun.js` | 시연장 카드 표시 |
 | `demo/recreation.html` | 레크레이션 웹 (시연장에서 연결) |
 | `demo/task-note.html` | 과제 노트 (시연장에서 연결) |
+| `demo/inventory.html` | 전산장비 AI 재고관리 (시연장에서 연결, 차트는 `demo/lib/chart.umd.js`) |
+| `demo/rfp-analyzer.html` | 국방 RFP 분석기 (시연장에서 연결) |
+| `demo/ai-simulator.html` | 국방 AI 실습 시뮬레이터 (시연장에서 연결) |
 | `assets/style.css` | 공통 스타일 (색상은 `:root` 변수에서 변경) |
 | `assets/common.js` | 모든 페이지 공통 헤더·메뉴·푸터 |
 | `assets/logo.svg` | 동호회 로고 |

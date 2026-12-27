@@ -23,21 +23,21 @@ window.APPS = [
     desc: "부족한 것, 이상한 것, 바꿀 것을 먼저 알려 주는 전산장비 재고관리 앱입니다.",
     tags: ["재고", "이상 탐지"],
     status: "체험판",
-    link: "https://claude.ai/artifact/GsYjAzukZN2RXQNqLzkxjV"
+    link: "demo/inventory.html"
   },
   {
     name: "국방 RFP 분석기",
     desc: "제안요청서를 62개 항목으로 점검해 리스크와 쟁점 문구를 찾아 줍니다. 최종 판단은 사람이 합니다.",
     tags: ["문서 분석"],
     status: "체험판",
-    link: "https://claude.ai/artifact/L4r46qkAcim5mjiBAGmMTa"
+    link: "demo/rfp-analyzer.html"
   },
   {
     name: "국방 AI 실습 시뮬레이터",
     desc: "표적 탐지 임계값, 예측정비, 데이터 오염, 결심지원 시나리오를 직접 해 보며 AI를 언제 믿을지 배웁니다.",
     tags: ["AI 교육"],
     status: "체험판",
-    link: "https://claude.ai/artifact/Ef2GmjsKEDDEotum9ejVyf"
+    link: "demo/ai-simulator.html"
   },
   {
     name: "레크레이션 웹",

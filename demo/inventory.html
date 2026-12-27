@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>국방 전산장비 AI 재고관리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: 좌측 메뉴 + 상단 시뮬레이션 제어줄 + 본문 작업영역. 단일 다크 테마(상황실 콘솔). */
+:root{
+  --bg:#11151a;
+  --panel:#192028;
+  --panel-2:#212a34;
+  --line:#2c3743;
+  --ink:#e4e8ec;
+  --muted:#8d99a6;
+  --accent:#d4a64a;      /* 황동색 */
+  --accent-ink:#1b1608;
+  --info:#5fa8c9;
+  --ok:#5cb487;
+  --warn:#e0a33a;
+  --bad:#e0645a;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 var(--f-body);}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:220px 1fr;height:100%}
+aside{background:#0d1115;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px;gap:4px;overflow:auto}
+.brand{padding:4px 10px 18px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.brand b{display:block;font-size:15px;letter-spacing:-.01em}
+.brand small{color:var(--muted);font-size:11.5px}
+.brand .tag{display:inline-block;margin-top:8px;font:500 10.5px var(--f-mono);color:var(--accent);border:1px solid #5a4a26;padding:1px 6px;border-radius:3px;letter-spacing:.05em}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:6px;color:var(--muted);text-decoration:none;font-weight:500}
+nav a:hover{background:var(--panel);color:var(--ink)}
+nav a.on{background:var(--panel-2);color:var(--ink);box-shadow:inset 3px 0 0 var(--accent)}
+nav a .n{margin-left:auto;font:600 11px var(--f-mono);background:var(--bad);color:#fff;border-radius:9px;padding:0 6px;min-width:18px;text-align:center}
+nav a .n:empty{display:none}
+.side-foot{margin-top:auto;font-size:11px;color:var(--muted);padding:10px;border-top:1px solid var(--line);line-height:1.5}
+main{display:flex;flex-direction:column;min-width:0;height:100%}
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+.topbar h1{font-size:17px;margin:0;font-weight:600;text-wrap:balance}
+.clock{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.date{font:500 13px var(--f-mono);background:var(--bg);border:1px solid var(--line);padding:5px 10px;border-radius:5px}
+.date i{font-style:normal;color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--panel-2);padding:6px 12px;border-radius:5px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:default}
+.live{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.live.on{background:var(--ok);box-shadow:0 0 0 3px rgba(92,180,135,.25);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(92,180,135,0)}}
+@media (prefers-reduced-motion:reduce){.live.on{animation:none}}
+.content{flex:1;overflow:auto;padding:20px 22px 40px}
+.view{display:none;flex-direction:column;gap:16px;max-width:1400px}
+.view.on{display:flex}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g21{grid-template-columns:2fr 1fr}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.card h2{font-size:14px;margin:0 0 12px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 .sub{font-weight:400;color:var(--muted);font-size:12px}
+.card h2 .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+.kpi{position:relative;overflow:hidden}
+.kpi .lb{color:var(--muted);font-size:12.5px}
+.kpi .v{font:600 28px/1.2 var(--f-mono);margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:12px;color:var(--muted);margin-top:2px}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--stripe,var(--line))}
+.chartbox{position:relative;height:240px}
+.chartbox.tall{height:320px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--panel)}
+td{padding:7px 8px;border-bottom:1px solid #222b35;vertical-align:middle}
+tr:hover td{background:#1d252e}
+td.num,th.num{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.mono{font-family:var(--f-mono);font-size:12.5px}
+.tblwrap{overflow:auto;max-height:520px}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:10px;white-space:nowrap}
+.p-ok{background:rgba(92,180,135,.15);color:var(--ok)}
+.p-warn{background:rgba(224,163,58,.16);color:var(--warn)}
+.p-bad{background:rgba(224,100,90,.16);color:var(--bad)}
+.p-info{background:rgba(95,168,201,.15);color:var(--info)}
+.p-mute{background:#2a333d;color:var(--muted)}
+.bar{height:6px;background:#2a333d;border-radius:3px;overflow:hidden;min-width:60px}
+.bar>span{display:block;height:100%;border-radius:3px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input,.toolbar select,.field{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:6px 10px}
+.toolbar input{min-width:220px}
+.feed{display:flex;flex-direction:column;gap:2px;max-height:300px;overflow:auto;font-size:12.5px}
+.feed div{display:grid;grid-template-columns:78px 1fr;gap:8px;padding:5px 4px;border-bottom:1px solid #222b35}
+.feed time{font-family:var(--f-mono);color:var(--muted);font-size:11.5px}
+.feed .t-bad{color:var(--bad)} .feed .t-warn{color:var(--warn)} .feed .t-ok{color:var(--ok)} .feed .t-info{color:var(--info)}
+.ai-note{background:linear-gradient(0deg,rgba(212,166,74,.07),rgba(212,166,74,.07)),var(--panel-2);border:1px solid #4a3f27;border-radius:7px;padding:12px 14px;font-size:13px}
+.ai-note b.h{color:var(--accent);font-size:11.5px;letter-spacing:.06em;display:block;margin-bottom:4px;font-family:var(--f-mono)}
+.stat-row{display:flex;gap:22px;flex-wrap:wrap;margin:6px 0 4px}
+.stat-row div{display:flex;flex-direction:column}
+.stat-row small{color:var(--muted);font-size:11.5px}
+.stat-row strong{font:600 18px var(--f-mono)}
+.sev{width:4px;align-self:stretch;border-radius:2px}
+.findings{display:flex;flex-direction:column;gap:8px}
+.finding{display:grid;grid-template-columns:4px 1fr auto;gap:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:7px;padding:11px 12px 11px 0;align-items:start}
+.finding.done{opacity:.5}
+.finding .ttl{font-weight:600}
+.finding .meta{color:var(--muted);font-size:12px;margin-top:2px}
+.finding .why{font-size:12.5px;margin-top:6px;color:#c3cad1}
+.finding .acts{display:flex;gap:6px;flex-direction:column;align-items:flex-end}
+.score{font:600 13px var(--f-mono)}
+.scan{height:3px;background:#2a333d;border-radius:2px;overflow:hidden;margin:8px 0 0;display:none}
+.scan span{display:block;height:100%;width:0;background:var(--accent);transition:width .1s linear}
+.chat{display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:420px}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:4px 2px 12px}
+.msg{max-width:780px;padding:10px 14px;border-radius:8px;font-size:13.5px}
+.msg.u{align-self:flex-end;background:#2b3a48;border:1px solid #37495a}
+.msg.a{align-self:flex-start;background:var(--panel-2);border:1px solid var(--line)}
+.msg.a .who{font:600 11px var(--f-mono);color:var(--accent);letter-spacing:.05em;margin-bottom:4px}
+.msg table{margin-top:8px;font-size:12.5px}
+.msg p{margin:0 0 6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:4px 11px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.chip:hover{color:var(--ink);border-color:var(--accent)}
+.composer{display:flex;gap:8px}
+.composer input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.toast{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:50}
+.toast div{background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--accent);padding:10px 14px;border-radius:6px;font-size:13px;max-width:360px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.modal{position:fixed;inset:0;background:rgba(5,8,11,.65);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+.modal.on{display:flex}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;width:min(520px,100%)}
+.modal h3{margin:0 0 12px;font-size:16px}
+.form{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center}
+.form label{color:var(--muted);font-size:13px}
+.form .field{width:100%}
+.row-end{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.disclaimer{font-size:11.5px;color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g21,.g3{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  main{height:auto;min-height:0}
+  td{word-break:keep-all}
+  aside{flex-direction:row;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}
+  .brand,.side-foot{display:none}
+  nav{display:flex;gap:4px}
+  nav a{white-space:nowrap}
+  .g2,.g4{grid-template-columns:1fr}
+  .content{padding:16px}
+  .topbar{padding:10px 16px}
+  .clock{margin-left:0}
+  .toolbar input{min-width:0;flex:1}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <b>전산장비 AI 재고관리</b>
+      <small>국방 정보통신 군수지원 체계</small><br>
+      <span class="tag">SIMULATION · 가상데이터</span>
+    </div>
+    <nav id="nav">
+      <a href="#dashboard" data-v="dashboard">종합 상황판</a>
+      <a href="#inventory" data-v="inventory">재고 현황 <span class="n" id="nLow"></span></a>
+      <a href="#forecast" data-v="forecast">AI 수요예측</a>
+      <a href="#orders" data-v="orders">조달 요청 <span class="n" id="nOrd"></span></a>
+      <a href="#anomaly" data-v="anomaly">AI 이상탐지 <span class="n" id="nAno"></span></a>
+      <a href="#lifecycle" data-v="lifecycle">수명주기·교체</a>
+      <a href="#assistant" data-v="assistant">AI 군수 도우미</a>
+    </nav>
+    <div class="side-foot">이 앱의 모든 부대명, 장비, 인원, 수량은 시뮬레이션용 가상 데이터입니다. 실제 국방 정보와 무관합니다.</div>
+  </aside>
+  <main>
+    <div class="topbar">
+      <h1 id="viewTitle">종합 상황판</h1>
+      <div class="clock">
+        <span class="live" id="liveDot"></span>
+        <span class="date" id="simDate"></span>
+        <button class="btn" id="btnStep" type="button">하루 진행</button>
+        <button class="btn" id="btnWeek" type="button">1주 진행</button>
+        <button class="btn pri" id="btnAuto" type="button">자동 진행 시작</button>
+        <select class="btn" id="speed" aria-label="자동 진행 속도">
+          <option value="1500">느리게</option>
+          <option value="700" selected>보통</option>
+          <option value="250">빠르게</option>
+        </select>
+        <button class="btn ghost" id="btnTx" type="button">입출고 등록</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- 종합 상황판 -->
+      <section class="view" id="v-dashboard">
+        <div class="grid g4" id="kpis"></div>
+        <div class="grid g21">
+          <div class="card">
+            <h2>최근 30일 출고·입고 추이 <span class="sub">전 창고 합계, 대</span></h2>
+            <div class="chartbox"><canvas id="chTrend"></canvas></div>
+          </div>
+          <div class="card">
+            <h2>장비 운용 상태 <span class="sub">개별 관리 장비</span></h2>
+            <div class="chartbox"><canvas id="chStatus"></canvas></div>
+          </div>
+        </div>
+        <div class="grid g21">
+          <div class="card">
+            <h2>품목별 재고 대비 안전재고 <span class="sub">재고 ÷ 안전재고, 100% 미만은 보충 필요</span></h2>
+            <div class="chartbox tall"><canvas id="chCover"></canvas></div>
+          </div>
+          <div class="card">
+            <h2>실시간 이벤트 <span class="sub" id="feedCount"></span></h2>
+            <div class="feed" id="feed"></div>
+          </div>
+        </div>
+        <div class="ai-note" id="briefing"></div>
+      </section>
+
+      <!-- 재고 현황 -->
+      <section class="view" id="v-inventory">
+        <div class="card">
+          <div class="toolbar">
+            <input id="invQ" type="search" placeholder="품목명·코드 검색" aria-label="품목 검색">
+            <select id="invDepot" aria-label="창고 선택"><option value="">전체 창고</option></select>
+            <select id="invCat" aria-label="분류 선택"><option value="">전체 분류</option></select>
+            <select id="invState" aria-label="상태 선택">
+              <option value="">전체 상태</option><option value="bad">부족</option><option value="warn">주의</option><option value="ok">정상</option>
+            </select>
+            <span class="disclaimer" id="invCount"></span>
+          </div>
+          <div class="tblwrap"><table id="invTbl"></table></div>
+        </div>
+      </section>
+
+      <!-- 수요예측 -->
+      <section class="view" id="v-forecast">
+        <div class="card">
+          <h2>AI 수요예측 <span class="sub">계절성 분해 + 추세 회귀 모델 · 과거 24개월 학습 · 향후 6개월 예측</span>
+            <span class="right"><select class="field" id="fcModel" aria-label="예측 품목"></select></span>
+          </h2>
+          <div class="stat-row" id="fcStats"></div>
+          <div class="chartbox tall"><canvas id="chFc"></canvas></div>
+          <div class="legend" style="margin-top:8px">
+            <span><i style="background:#8d99a6"></i>실적</span>
+            <span><i style="background:#d4a64a"></i>AI 예측</span>
+            <span><i style="background:rgba(212,166,74,.25)"></i>80% 신뢰구간</span>
+          </div>
+        </div>
+        <div class="grid g2">
+          <div class="ai-note" id="fcAdvice"></div>
+          <div class="card">
+            <h2>학습된 월별 계절 지수 <span class="sub">1.0 = 평균 수요</span></h2>
+            <div class="chartbox" style="height:180px"><canvas id="chSeason"></canvas></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>전 품목 예측 요약 <span class="sub">향후 3개월</span></h2>
+          <div class="tblwrap"><table id="fcTbl"></table></div>
+        </div>
+      </section>
+
+      <!-- 조달 요청 -->
+      <section class="view" id="v-orders">
+        <div class="ai-note"><b class="h">AI 자동 보충</b>재고가 재주문점(조달기간 수요 + 안전재고) 아래로 내려가면 AI가 예측 수요를 바탕으로 조달 수량을 제안합니다. 승인하면 조달기간 경과 후 중앙보급창에 입고됩니다.</div>
+        <div class="card">
+          <h2>승인 대기 <span class="sub" id="ordPendCnt"></span><span class="right"><button class="btn sm pri" id="btnApproveAll" type="button">전체 승인</button></span></h2>
+          <div class="tblwrap"><table id="ordPend"></table></div>
+        </div>
+        <div class="card">
+          <h2>조달 진행 및 완료</h2>
+          <div class="tblwrap"><table id="ordHist"></table></div>
+        </div>
+      </section>
+
+      <!-- 이상탐지 -->
+      <section class="view" id="v-anomaly">
+        <div class="card">
+          <h2>AI 이상탐지 <span class="sub">입출고 기록·재물조사 결과를 통계 기준선과 비교</span>
+            <span class="right"><button class="btn pri" id="btnScan" type="button">전체 기록 재분석</button></span>
+          </h2>
+          <div class="stat-row" id="anoStats"></div>
+          <div class="scan" id="scanBar"><span></span></div>
+        </div>
+        <div class="findings" id="findings"></div>
+      </section>
+
+      <!-- 수명주기 -->
+      <section class="view" id="v-lifecycle">
+        <div class="grid g3" id="lcKpis"></div>
+        <div class="grid g21">
+          <div class="card">
+            <h2>교체 우선순위 <span class="sub">AI 고장위험 점수 순</span>
+              <span class="right">
+                <select class="field" id="lcCat" aria-label="분류 필터"><option value="">전체 분류</option></select>
+              </span>
+            </h2>
+            <div class="tblwrap"><table id="lcTbl"></table></div>
+          </div>
+          <div class="card">
+            <h2>위험 점수 산정 기준</h2>
+            <div class="chartbox" style="height:200px"><canvas id="chWeights"></canvas></div>
+            <p class="disclaimer" style="margin-top:10px">경과연수/내용연수, 누적 고장횟수, 월 평균 가동시간, 최근 90일 고장 여부를 가중 합산한 0~100점입니다. 70점 이상은 차년도 교체 예산 편성 대상으로 권고합니다.</p>
+            <div class="ai-note" id="lcAdvice" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 도우미 -->
+      <section class="view" id="v-assistant">
+        <div class="card chat">
+          <h2>AI 군수 도우미 <span class="sub">현재 시뮬레이션 데이터를 조회해 답합니다</span></h2>
+          <div class="msgs" id="msgs"></div>
+          <div class="chips" id="chips"></div>
+          <form class="composer" id="chatForm">
+            <input id="chatIn" autocomplete="off" placeholder="예: 제2지원대 노트북 재고 알려줘" aria-label="질문 입력">
+            <button class="btn pri" type="submit">보내기</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="modal" id="txModal" role="dialog" aria-modal="true" aria-labelledby="txTitle">
+  <div class="box">
+    <h3 id="txTitle">입출고 등록</h3>
+    <form id="txForm" class="form">
+      <label for="txType">구분</label>
+      <select class="field" id="txType"><option>출고</option><option>입고</option><option>반납</option></select>
+      <label for="txModel">품목</label>
+      <select class="field" id="txModel"></select>
+      <label for="txDepot">창고</label>
+      <select class="field" id="txDepot"></select>
+      <label for="txQty">수량</label>
+      <input class="field" id="txQty" type="number" min="1" value="5">
+      <label for="txUnit">수령·반납 부대</label>
+      <select class="field" id="txUnit"></select>
+      <label for="txHour">처리 시각</label>
+      <select class="field" id="txHour"></select>
+    </form>
+    <p class="disclaimer" style="margin-top:10px">등록 즉시 AI가 이상 여부를 검사합니다. 야간 처리나 평소보다 큰 수량을 넣어 탐지 동작을 확인해 보세요.</p>
+    <div class="row-end">
+      <button class="btn" type="button" id="txCancel">취소</button>
+      <button class="btn pri" type="button" id="txSave">등록</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="lib/chart.umd.js"></script>
+<script>
+"use strict";
+/* ---------- 난수 (재현 가능한 시드) ---------- */
+let seed = 20261116;
+const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+const ri = (a, b) => Math.floor(a + rnd() * (b - a + 1));
+const pick = a => a[Math.floor(rnd() * a.length)];
+const poisson = l => { let L = Math.exp(-l), k = 0, p = 1; do { k++; p *= rnd(); } while (p > L); return k - 1; };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const fmt = n => Math.round(n).toLocaleString("ko-KR");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- 기준 정보 ---------- */
+const MODELS = [
+  {id:"NB-14", name:"업무용 노트북 14형", cat:"노트북", life:5, lead:30, base:38, price:1.45},
+  {id:"NB-RG", name:"야전용 강화 노트북", cat:"노트북", life:6, lead:60, base:12, price:4.2},
+  {id:"DT-01", name:"업무용 데스크톱", cat:"데스크톱", life:6, lead:30, base:44, price:1.1},
+  {id:"MN-24", name:"24형 모니터", cat:"모니터", life:7, lead:20, base:52, price:0.28},
+  {id:"SV-2U", name:"랙 서버 2U", cat:"서버", life:7, lead:90, base:3, price:18.5},
+  {id:"SW-48", name:"L2 스위치 48포트", cat:"네트워크", life:8, lead:45, base:8, price:3.1},
+  {id:"RT-ED", name:"엣지 라우터", cat:"네트워크", life:8, lead:60, base:4, price:6.8},
+  {id:"PR-LA", name:"레이저 프린터", cat:"주변기기", life:6, lead:20, base:14, price:0.62},
+  {id:"US-64", name:"보안 USB 64GB", cat:"저장매체", life:4, lead:15, base:120, price:0.09},
+  {id:"TB-TC", name:"전술 태블릿 단말", cat:"전술단말", life:5, lead:75, base:16, price:2.9},
+  {id:"UP-3K", name:"UPS 3kVA", cat:"전원", life:8, lead:30, base:5, price:2.2},
+  {id:"HD-8T", name:"서버용 HDD 8TB", cat:"부품", life:5, lead:20, base:22, price:0.41}
+];
+const DEPOTS = ["중앙보급창", "제1지원대", "제2지원대", "제3지원대"];
+const SHARE = [0.4, 0.2, 0.2, 0.2];
+const UNITS = ["○○사단 정보통신대대", "△△여단 본부", "□□군단 지휘통제실", "◇◇비행단 정보체계과", "☆☆함대 전산실", "교육사령부 전산소", "○○사단 포병연대", "△△사단 수색대대"];
+const HANDLERS = ["중사 김도윤", "상사 이서준", "중사 박지호", "하사 최민재", "주무관 정하은", "상사 강태오", "중사 윤시우", "주무관 한예린"];
+const SEASON = [1.0, 1.38, 1.42, 1.0, 0.88, 0.84, 0.9, 0.95, 1.22, 1.08, 0.95, 1.33];
+const MONTHS = ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"];
+const mById = Object.fromEntries(MODELS.map(m => [m.id, m]));
+
+/* ---------- 상태 ---------- */
+const S = {
+  day: new Date(2026, 10, 16),
+  stock: {},          // stock[modelId][depot] = {qty, safety}
+  hist: {},           // 월별 수요 24개월 (2024-11 ~ 2026-10)
+  curMonth: {},       // 이번 달 누적 출고
+  assets: [],
+  tx: [],
+  daily: [],          // 최근 30일 {date, out, in}
+  orders: [],
+  findings: [],
+  feed: [],
+  orderSeq: 1, txSeq: 1, findSeq: 1
+};
+
+function dstr(d) { return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`; }
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+
+/* ---------- 초기 데이터 생성 ---------- */
+function init() {
+  MODELS.forEach(m => {
+    const trend = (rnd() - 0.35) * 0.012;
+    S.hist[m.id] = Array.from({length:24}, (_, i) => {
+      const mon = (10 + i) % 12;
+      return Math.max(0, Math.round(m.base * SEASON[mon] * (1 + trend * i) * (0.85 + rnd() * 0.3)));
+    });
+    S.curMonth[m.id] = Math.round(m.base * SEASON[10] * 0.5 * (0.9 + rnd() * 0.2));
+    S.stock[m.id] = {};
+    DEPOTS.forEach((dp, k) => {
+      const exp = m.base * SHARE[k];
+      const safety = Math.max(1, Math.ceil(exp * 0.6));
+      let qty = Math.round(exp * (0.4 + rnd() * 1.4));
+      S.stock[m.id][dp] = {qty, safety};
+    });
+    // 개별 자산
+    const n = clamp(Math.round(m.base * 1.4), 8, 40);
+    for (let j = 0; j < n; j++) {
+      const acq = ri(2016, 2026);
+      const age = 2026.9 - acq - rnd() * 0.9;
+      const fails = poisson(Math.max(0.1, age / m.life * 2.2));
+      const st = rnd();
+      const status = fails >= 4 && st < 0.5 ? "수리중" : st < 0.06 ? "수리중" : st < 0.1 ? "대기" : age > m.life * 1.25 && st < 0.25 ? "불용대상" : "운용";
+      S.assets.push({
+        sn: `${m.id}-${String(acq).slice(2)}${String(ri(1000, 9999))}`,
+        model: m.id, acq, age: Math.max(0, age), fails,
+        hours: Math.round(120 + rnd() * 500), recent: rnd() < age / m.life * 0.3,
+        unit: pick(UNITS), status
+      });
+    }
+  });
+  // 최근 30일 거래 기록
+  for (let d = 30; d >= 1; d--) {
+    const date = addDays(S.day, -d);
+    let out = 0, inn = 0;
+    MODELS.forEach(m => {
+      const lam = m.base * SEASON[date.getMonth()] / 30;
+      const q = poisson(lam);
+      if (q > 0) {
+        const parts = Math.min(q, ri(1, 3));
+        for (let p = 0; p < parts; p++) {
+          const qty = Math.max(1, Math.round(q / parts));
+          addTx({date, hour: ri(8, 17), type:"출고", model:m.id, qty, depot: DEPOTS[weightedDepot()], unit:pick(UNITS), handler:pick(HANDLERS)}, true);
+          out += qty;
+        }
+      }
+      if (rnd() < 0.08) {
+        const qty = Math.max(1, Math.round(m.base * 0.3));
+        addTx({date, hour: ri(9, 16), type:"입고", model:m.id, qty, depot:"중앙보급창", unit:"조달본부", handler:pick(HANDLERS)}, true);
+        inn += qty;
+      }
+    });
+    S.daily.push({date, out, in: inn});
+  }
+  // 이상 패턴 주입 (탐지 대상)
+  const d3 = addDays(S.day, -3), d6 = addDays(S.day, -6), d9 = addDays(S.day, -9), d12 = addDays(S.day, -12);
+  addTx({date:d3, hour:2, type:"출고", model:"US-64", qty:46, depot:"제2지원대", unit:"△△여단 본부", handler:"하사 최민재"}, true);
+  for (let i = 0; i < 7; i++) addTx({date:d6, hour:ri(9, 17), type:"출고", model:pick(["NB-14","TB-TC","NB-RG"]), qty:ri(2, 4), depot:"제3지원대", unit:pick(UNITS), handler:"중사 윤시우"}, true);
+  addTx({date:d9, hour:14, type:"출고", model:"SV-2U", qty:5, depot:"중앙보급창", unit:"□□군단 지휘통제실", handler:"상사 이서준"}, true);
+  addTx({date:d12, hour:23, type:"반납", model:"TB-TC", qty:1, depot:"제1지원대", unit:"○○사단 포병연대", handler:"중사 박지호", note:"반납 일련번호 불일치"}, true);
+  // 재물조사 불일치
+  S.audit = [
+    {model:"NB-14", depot:"제1지원대", sys:S.stock["NB-14"]["제1지원대"].qty, real:S.stock["NB-14"]["제1지원대"].qty - 3},
+    {model:"HD-8T", depot:"중앙보급창", sys:S.stock["HD-8T"]["중앙보급창"].qty, real:S.stock["HD-8T"]["중앙보급창"].qty - 4}
+  ];
+  pushFeed("info", "시뮬레이션 시작. 가상 재고 데이터를 불러왔습니다.");
+  checkReorder(true);
+  runDetection(true);
+}
+function weightedDepot() { const r = rnd(); let a = 0; for (let i = 0; i < SHARE.length; i++) { a += SHARE[i]; if (r < a) return i; } return 0; }
+
+function addTx(t, silent) {
+  t.id = S.txSeq++;
+  S.tx.push(t);
+  if (!silent) { /* live 처리에서 따로 피드 */ }
+  return t;
+}
+
+/* ---------- 집계 ---------- */
+const totalQty = id => DEPOTS.reduce((s, d) => s + S.stock[id][d].qty, 0);
+const totalSafety = id => DEPOTS.reduce((s, d) => s + S.stock[id][d].safety, 0);
+function cellState(c) { return c.qty < c.safety ? "bad" : c.qty < c.safety * 1.4 ? "warn" : "ok"; }
+function lowCells() {
+  const r = [];
+  MODELS.forEach(m => DEPOTS.forEach(d => { const c = S.stock[m.id][d]; if (c.qty < c.safety) r.push({m, d, c}); }));
+  return r;
+}
+
+/* ---------- AI 수요예측 모델 ---------- */
+function fitForecast(series, startMon, h) {
+  const n = series.length, mean = series.reduce((a, b) => a + b, 0) / n || 1;
+  const idx = Array(12).fill(0), cnt = Array(12).fill(0);
+  series.forEach((v, i) => { const m = (startMon + i) % 12; idx[m] += v / mean; cnt[m]++; });
+  for (let m = 0; m < 12; m++) idx[m] = cnt[m] ? idx[m] / cnt[m] : 1;
+  const s = idx.reduce((a, b) => a + b, 0) / 12; for (let m = 0; m < 12; m++) idx[m] /= s;
+  const des = series.map((v, i) => v / idx[(startMon + i) % 12]);
+  const xm = (n - 1) / 2, ym = des.reduce((a, b) => a + b, 0) / n;
+  let num = 0, den = 0; des.forEach((y, x) => { num += (x - xm) * (y - ym); den += (x - xm) ** 2; });
+  const b = num / den, a = ym - b * xm;
+  const fitted = series.map((_, i) => (a + b * i) * idx[(startMon + i) % 12]);
+  const sd = Math.sqrt(series.reduce((s, v, i) => s + (v - fitted[i]) ** 2, 0) / Math.max(1, n - 2));
+  const fc = Array.from({length:h}, (_, k) => Math.max(0, (a + b * (n + k)) * idx[(startMon + n + k) % 12]));
+  const band = fc.map((v, k) => 1.28 * sd * Math.sqrt(1 + (k + 1) / n));
+  return {idx, fc, band, slope:b, level:a + b * (n - 1), sd};
+}
+function forecastFor(id) { return fitForecastCur(id); }
+function reorderPlan(m) {
+  const f = forecastFor(m.id);
+  const daily = f.fc[0] / 30;
+  const leadDemand = daily * m.lead;
+  const safety = totalSafety(m.id);
+  const rop = leadDemand + safety;
+  const onHand = totalQty(m.id);
+  const pending = S.orders.filter(o => o.model === m.id && (o.status === "승인대기" || o.status === "조달중")).reduce((s, o) => s + o.qty, 0);
+  const cover = daily > 0 ? onHand / daily : 999;
+  const qty = Math.max(0, Math.ceil(leadDemand + f.fc[1] + safety - onHand - pending));
+  return {f, daily, leadDemand, rop, onHand, pending, cover, qty};
+}
+
+/* ---------- 자동 보충 ---------- */
+function checkReorder(silent) {
+  MODELS.forEach(m => {
+    const p = reorderPlan(m);
+    if (p.onHand + p.pending < p.rop && p.qty > 0) {
+      S.orders.unshift({id:S.orderSeq++, model:m.id, qty:p.qty, created:new Date(S.day), status:"승인대기",
+        reason:`보유 ${fmt(p.onHand)} + 조달중 ${fmt(p.pending)} < 재주문점 ${fmt(p.rop)}`, cost:p.qty * m.price});
+      if (!silent) pushFeed("warn", `AI 조달 제안: ${m.name} ${fmt(p.qty)}대 (재주문점 하회)`);
+    }
+  });
+}
+function approve(id) {
+  const o = S.orders.find(x => x.id === id); if (!o || o.status !== "승인대기") return;
+  o.status = "조달중"; o.eta = addDays(S.day, mById[o.model].lead);
+  pushFeed("info", `조달 승인: ${mById[o.model].name} ${fmt(o.qty)}대, 입고 예정 ${dstr(o.eta)}`);
+}
+
+/* ---------- 이상탐지 ---------- */
+function runDetection(silent) {
+  const out = S.tx.filter(t => t.type === "출고");
+  const stats = {};
+  out.forEach(t => { (stats[t.model] = stats[t.model] || []).push(t.qty); });
+  const ms = {};
+  Object.entries(stats).forEach(([k, a]) => {
+    const sorted = [...a].sort((x, y) => x - y), med = sorted[Math.floor(a.length / 2)];
+    const mad = [...a.map(v => Math.abs(v - med))].sort((x, y) => x - y)[Math.floor(a.length / 2)] || 1;
+    ms[k] = {med, mad};
+  });
+  const found = [];
+  const known = new Set(S.findings.map(f => f.key));
+  const add = f => { if (!known.has(f.key)) { found.push(f); known.add(f.key); } };
+  out.forEach(t => {
+    const s = ms[t.model]; const z = (t.qty - s.med) / (1.4826 * s.mad);
+    if (z > 6 && t.qty >= 4) add({key:"qty" + t.id, sev:z > 12 ? "bad" : "warn", score:clamp(Math.round(60 + z * 2.2), 60, 99),
+      title:`평소 대비 과다 출고: ${mById[t.model].name} ${t.qty}대`, meta:`${dstr(t.date)} ${String(t.hour).padStart(2,"0")}시 · ${t.depot} → ${t.unit} · 처리자 ${t.handler}`,
+      why:`이 품목의 1회 출고 중앙값은 ${s.med}대입니다. 이번 건은 강건 z-점수 ${z.toFixed(1)}로 기준선을 크게 벗어났습니다. 출고 요청 공문과 수령 확인서를 대조하세요.`});
+    if (t.hour < 6 || t.hour >= 22) add({key:"night" + t.id, sev:"bad", score:ri(88, 96),
+      title:`근무시간 외 출고: ${mById[t.model].name} ${t.qty}대`, meta:`${dstr(t.date)} ${String(t.hour).padStart(2,"0")}시 · ${t.depot} · 처리자 ${t.handler}`,
+      why:`전체 출고의 98% 이상이 08~18시에 처리됩니다. 야간 처리는 당직 승인 기록이 있어야 합니다. ${mById[t.model].cat === "저장매체" ? "보안 저장매체는 보안담당관 확인이 필요한 품목입니다." : ""}`});
+  });
+  // 동일 처리자 하루 반복 출고
+  const byHD = {};
+  out.forEach(t => { const k = t.handler + "|" + dstr(t.date); (byHD[k] = byHD[k] || []).push(t); });
+  Object.entries(byHD).forEach(([k, a]) => {
+    if (a.length >= 6) { const [h, d] = k.split("|"); const q = a.reduce((s, t) => s + t.qty, 0);
+      add({key:"rep" + k, sev:"warn", score:ri(74, 85), title:`동일 처리자 반복 출고 ${a.length}건`, meta:`${d} · 처리자 ${h} · 합계 ${q}대`,
+        why:`처리자 1인의 하루 출고 건수는 보통 1~3건입니다. 고가 품목(${[...new Set(a.map(t => mById[t.model].name))].join(", ")})이 쪼개기 출고된 패턴과 비슷합니다.`}); }
+  });
+  // 반납 이상
+  S.tx.filter(t => t.type === "반납" && t.note).forEach(t => add({key:"ret" + t.id, sev:"warn", score:81,
+    title:`반납 장비 일련번호 불일치: ${mById[t.model].name}`, meta:`${dstr(t.date)} ${t.hour}시 · ${t.unit} → ${t.depot}`,
+    why:"반납 장비의 일련번호가 해당 부대 지급 이력에 없습니다. 장비 바꿔치기나 등록 오류 가능성이 있어 현물 확인이 필요합니다."}));
+  // 재물조사
+  (S.audit || []).forEach(a => add({key:"aud" + a.model + a.depot, sev:"bad", score:93,
+    title:`재물조사 수량 불일치: ${mById[a.model].name} ${a.sys - a.real}대 부족`, meta:`${a.depot} · 전산 ${a.sys}대 / 실물 ${a.real}대`,
+    why:"최근 정기 재물조사에서 실물이 전산 수량보다 적게 확인되었습니다. 미기록 출고 여부를 거래기록과 CCTV로 확인하고, 확인 후 전산 수량을 조정하세요."}));
+  found.forEach(f => { f.id = S.findSeq++; f.state = "미조치"; f.at = new Date(S.day); });
+  S.findings = [...found, ...S.findings].sort((a, b) => (a.state === "미조치" ? 0 : 1) - (b.state === "미조치" ? 0 : 1) || b.score - a.score);
+  if (!silent && found.length) found.forEach(f => pushFeed("bad", `AI 이상탐지: ${f.title}`));
+  return found.length;
+}
+
+/* ---------- 수명주기 위험 점수 ---------- */
+const W = {age:0.45, fail:0.3, hours:0.1, recent:0.15};
+function risk(a) {
+  const m = mById[a.model];
+  const s = W.age * clamp(a.age / m.life, 0, 1.3) / 1.3 + W.fail * clamp(a.fails / 5, 0, 1) + W.hours * clamp((a.hours - 120) / 500, 0, 1) + W.recent * (a.recent ? 1 : 0);
+  return Math.round(s * 100);
+}
+
+/* ---------- 시뮬레이션 진행 ---------- */
+function stepDay() {
+  S.day = addDays(S.day, 1);
+  const date = S.day, mon = date.getMonth();
+  if (date.getDate() === 1) rollMonth();
+  let out = 0, inn = 0;
+  const weekend = date.getDay() === 0 || date.getDay() === 6;
+  MODELS.forEach(m => {
+    const lam = m.base * SEASON[mon] / 30 * (weekend ? 0.25 : 1.15);
+    const q = poisson(lam);
+    if (q > 0) {
+      const dp = DEPOTS[weightedDepot()];
+      const c = S.stock[m.id][dp];
+      let give = Math.min(q, c.qty);
+      if (give < q) {
+        // 다른 창고에서 이동 지원
+        const src = DEPOTS.find(d => d !== dp && S.stock[m.id][d].qty > S.stock[m.id][d].safety + (q - give));
+        if (src) { const def = q - give; S.stock[m.id][src].qty -= def; c.qty += def; give = q; pushFeed("info", `재고 이동: ${m.name} ${def}대 ${src} → ${dp}`); }
+        else if (q - give > 0) pushFeed("bad", `출고 불가(재고 소진): ${dp} ${m.name} ${q - give}대 미충족`);
+      }
+      const fromCell = Math.min(c.qty, give);
+      c.qty -= fromCell;
+      if (give > 0) {
+        addTx({date, hour:ri(8, 17), type:"출고", model:m.id, qty:give, depot:dp, unit:pick(UNITS), handler:pick(HANDLERS)});
+        out += give; S.curMonth[m.id] += give;
+      }
+    }
+  });
+  // 조달 입고
+  S.orders.filter(o => o.status === "조달중" && o.eta <= date).forEach(o => {
+    const m = mById[o.model];
+    // 입고 후 부족 창고부터 분배
+    let left = o.qty;
+    DEPOTS.slice(1).forEach(d => { const c = S.stock[o.model][d]; const need = Math.max(0, Math.ceil(c.safety * 1.5) - c.qty); const g = Math.min(need, left); c.qty += g; left -= g; });
+    S.stock[o.model]["중앙보급창"].qty += left;
+    o.status = "입고완료"; o.done = new Date(date);
+    addTx({date, hour:10, type:"입고", model:o.model, qty:o.qty, depot:"중앙보급창", unit:"조달본부", handler:pick(HANDLERS)});
+    inn += o.qty;
+    pushFeed("ok", `입고 완료: ${m.name} ${fmt(o.qty)}대, 부족 창고에 우선 분배`);
+  });
+  // 고장 발생
+  const nf = poisson(1.2);
+  for (let i = 0; i < nf; i++) {
+    const cand = S.assets.filter(a => a.status === "운용");
+    const a = cand.sort(() => rnd() - 0.5).find(x => rnd() < 0.1 + risk(x) / 120);
+    if (a) { a.fails++; a.recent = true; a.status = "수리중"; pushFeed("warn", `고장 접수: ${a.sn} (${mById[a.model].name}) · ${a.unit}`); }
+  }
+  S.assets.filter(a => a.status === "수리중").forEach(a => { if (rnd() < 0.12) { a.status = "운용"; } });
+  S.assets.forEach(a => { a.age += 1 / 365; });
+  // 가끔 이상 거래 발생
+  if (rnd() < 0.07 && !weekend) {
+    const m = pick(MODELS.filter(x => x.base > 10));
+    const dp = pick(DEPOTS); const c = S.stock[m.id][dp];
+    const qty = Math.min(c.qty, Math.round(m.base * (0.5 + rnd() * 0.6)));
+    if (qty >= 4) { c.qty -= qty; addTx({date, hour:pick([1, 3, 14, 23]), type:"출고", model:m.id, qty, depot:dp, unit:pick(UNITS), handler:pick(HANDLERS)}); out += qty; }
+  }
+  S.daily.push({date, out, in:inn}); if (S.daily.length > 30) S.daily.shift();
+  if (S.tx.length > 4000) S.tx.splice(0, S.tx.length - 4000);
+  checkReorder();
+  runDetection();
+}
+function rollMonth() {
+  MODELS.forEach(m => { S.hist[m.id].push(S.curMonth[m.id]); S.hist[m.id].shift(); S.curMonth[m.id] = 0; });
+  // hist 시작 월도 한 칸 이동
+  HIST_START = (HIST_START + 1) % 12;
+  pushFeed("info", `${S.day.getMonth()}월 실적 마감. AI 예측 모델을 최신 24개월로 재학습했습니다.`);
+}
+let HIST_START = 10;
+
+function pushFeed(kind, text) {
+  S.feed.unshift({kind, text, date:new Date(S.day)});
+  if (S.feed.length > 120) S.feed.pop();
+}
+
+/* ---------- 렌더링 ---------- */
+const $ = id => document.getElementById(id);
+const charts = {};
+Chart.defaults.color = "#8d99a6";
+Chart.defaults.borderColor = "#2c3743";
+Chart.defaults.font.family = getComputedStyle(document.documentElement).getPropertyValue("--f-body");
+function mkChart(id, cfg) { if (charts[id]) charts[id].destroy(); charts[id] = new Chart($(id), cfg); }
+const pillOf = s => s === "bad" ? '<span class="pill p-bad">부족</span>' : s === "warn" ? '<span class="pill p-warn">주의</span>' : '<span class="pill p-ok">정상</span>';
+const statusPill = s => ({"운용":"p-ok","수리중":"p-warn","대기":"p-info","불용대상":"p-mute"}[s]);
+
+function renderBadges() {
+  const low = lowCells().length, ord = S.orders.filter(o => o.status === "승인대기").length, ano = S.findings.filter(f => f.state === "미조치").length;
+  $("nLow").textContent = low || ""; $("nOrd").textContent = ord || ""; $("nAno").textContent = ano || "";
+  $("simDate").innerHTML = `<i>모의 일자</i> ${dstr(S.day)} (${"일월화수목금토"[S.day.getDay()]})`;
+}
+
+function renderDashboard() {
+  const all = S.assets.length, run = S.assets.filter(a => a.status === "운용").length;
+  const low = lowCells(), ano = S.findings.filter(f => f.state === "미조치");
+  const old = S.assets.filter(a => risk(a) >= 70).length;
+  const val = MODELS.reduce((s, m) => s + totalQty(m.id) * m.price, 0);
+  const k = [
+    {lb:"보유 재고 (창고)", v:fmt(MODELS.reduce((s, m) => s + totalQty(m.id), 0)) + "대", d:`재고 가치 약 ${fmt(val * 100)}만원`, c:"var(--info)"},
+    {lb:"장비 가용률", v:(run / all * 100).toFixed(1) + "%", d:`운용 ${fmt(run)} / 관리 ${fmt(all)}대`, c:run / all > 0.85 ? "var(--ok)" : "var(--warn)"},
+    {lb:"안전재고 미달", v:low.length + "건", d:`승인 대기 조달 ${S.orders.filter(o => o.status === "승인대기").length}건`, c:low.length ? "var(--bad)" : "var(--ok)"},
+    {lb:"AI 이상징후 미조치", v:ano.length + "건", d:`교체 권고 장비 ${old}대`, c:ano.length ? "var(--bad)" : "var(--ok)"}
+  ];
+  $("kpis").innerHTML = k.map(x => `<div class="card kpi" style="--stripe:${x.c}"><div class="lb">${x.lb}</div><div class="v">${x.v}</div><div class="d">${x.d}</div></div>`).join("");
+
+  mkChart("chTrend", {type:"line", data:{labels:S.daily.map(d => `${d.date.getMonth()+1}/${d.date.getDate()}`), datasets:[
+    {label:"출고", data:S.daily.map(d => d.out), borderColor:"#d4a64a", backgroundColor:"rgba(212,166,74,.12)", fill:true, tension:.3, pointRadius:0, borderWidth:2},
+    {label:"입고", data:S.daily.map(d => d.in), borderColor:"#5fa8c9", backgroundColor:"rgba(95,168,201,.0)", tension:.3, pointRadius:0, borderWidth:2, borderDash:[4,3]}
+  ]}, options:{maintainAspectRatio:false, animation:false, interaction:{mode:"index", intersect:false}, plugins:{legend:{position:"top", align:"end", labels:{boxWidth:10}}}, scales:{x:{grid:{display:false}, ticks:{maxTicksLimit:8}}, y:{beginAtZero:true}}}});
+
+  const stats = ["운용", "수리중", "대기", "불용대상"];
+  mkChart("chStatus", {type:"doughnut", data:{labels:stats, datasets:[{data:stats.map(s => S.assets.filter(a => a.status === s).length), backgroundColor:["#5cb487", "#e0a33a", "#5fa8c9", "#56606b"], borderColor:"#192028", borderWidth:2}]},
+    options:{maintainAspectRatio:false, animation:false, cutout:"62%", plugins:{legend:{position:"right", labels:{boxWidth:10}}}}});
+
+  const cov = MODELS.map(m => ({m, r:totalQty(m.id) / totalSafety(m.id) * 100})).sort((a, b) => a.r - b.r);
+  mkChart("chCover", {type:"bar", data:{labels:cov.map(x => x.m.name), datasets:[{data:cov.map(x => Math.round(x.r)), backgroundColor:cov.map(x => x.r < 100 ? "#e0645a" : x.r < 140 ? "#e0a33a" : "#5cb487"), borderRadius:3, barThickness:14}]},
+    options:{indexAxis:"y", maintainAspectRatio:false, animation:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c => ` ${c.raw}% (재고 ${totalQty(cov[c.dataIndex].m.id)} / 안전 ${totalSafety(cov[c.dataIndex].m.id)})`}}},
+      scales:{x:{beginAtZero:true, ticks:{callback:v => v + "%"}}, y:{grid:{display:false}}}}});
+
+  $("feed").innerHTML = S.feed.slice(0, 60).map(f => `<div><time>${dstr(f.date).slice(5)}</time><span class="t-${f.kind}">${esc(f.text)}</span></div>`).join("");
+  $("feedCount").textContent = `최근 ${Math.min(60, S.feed.length)}건`;
+
+  // AI 일일 브리핑
+  const worst = cov[0];
+  const topRisk = [...S.assets].sort((a, b) => risk(b) - risk(a))[0];
+  const nextMon = (S.day.getMonth() + 1) % 12;
+  const surge = MODELS.map(m => ({m, f:forecastFor(m.id)})).sort((a, b) => (b.f.fc[1] / b.m.base) - (a.f.fc[1] / a.m.base))[0];
+  $("briefing").innerHTML = `<b class="h">AI 일일 브리핑 · ${dstr(S.day)}</b>
+    재고 충족률이 가장 낮은 품목은 <b>${worst.m.name}</b>(${Math.round(worst.r)}%)입니다.
+    ${low.length ? `안전재고 미달 ${low.length}건 가운데 ${low.slice(0, 2).map(x => `${x.d} ${x.m.name}`).join(", ")}을 먼저 보충하세요.` : "모든 창고가 안전재고 이상입니다."}
+    ${MONTHS[nextMon]}에는 <b>${surge.m.name}</b> 수요가 평월 대비 ${Math.round(surge.f.fc[1] / surge.m.base * 100 - 100)}% 늘 것으로 예측됩니다.
+    ${ano.length ? `미조치 이상징후 ${ano.length}건 중 최고 위험은 "${esc(ano[0].title)}"(${ano[0].score}점)입니다.` : ""}
+    고장위험 1순위 장비는 ${topRisk.sn}(${mById[topRisk.model].name}, ${risk(topRisk)}점)입니다.`;
+}
+
+function renderInventory() {
+  const q = $("invQ").value.trim().toLowerCase(), dp = $("invDepot").value, cat = $("invCat").value, st = $("invState").value;
+  const rows = [];
+  MODELS.forEach(m => (dp ? [dp] : DEPOTS).forEach(d => {
+    const c = S.stock[m.id][d], s = cellState(c);
+    if (q && !(m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q))) return;
+    if (cat && m.cat !== cat) return; if (st && s !== st) return;
+    rows.push({m, d, c, s});
+  }));
+  rows.sort((a, b) => ({bad:0, warn:1, ok:2}[a.s] - {bad:0, warn:1, ok:2}[b.s]) || a.c.qty / a.c.safety - b.c.qty / b.c.safety);
+  $("invCount").textContent = `${rows.length}개 항목`;
+  $("invTbl").innerHTML = `<thead><tr><th>코드</th><th>품목</th><th>분류</th><th>창고</th><th class="num">재고</th><th class="num">안전재고</th><th>충족률</th><th class="num">예상 소진</th><th>상태</th></tr></thead><tbody>` +
+    rows.map(({m, d, c, s}) => {
+      const r = c.qty / c.safety, f = forecastFor(m.id), share = SHARE[DEPOTS.indexOf(d)];
+      const daily = f.fc[0] / 30 * share, days = daily > 0 ? Math.floor(c.qty / daily) : 999;
+      const col = s === "bad" ? "var(--bad)" : s === "warn" ? "var(--warn)" : "var(--ok)";
+      return `<tr><td class="mono">${m.id}</td><td>${m.name}</td><td>${m.cat}</td><td>${d}</td><td class="num">${fmt(c.qty)}</td><td class="num">${fmt(c.safety)}</td>
+        <td><div class="bar"><span style="width:${clamp(r / 2 * 100, 2, 100)}%;background:${col}"></span></div></td>
+        <td class="num">${days > 365 ? "365일+" : days + "일"}</td><td>${pillOf(s)}</td></tr>`;
+    }).join("") + "</tbody>";
+}
+
+function histLabels() {
+  // 24개월 라벨 (S.day 직전 달까지)
+  const end = new Date(S.day.getFullYear(), S.day.getMonth() - 1, 1);
+  return Array.from({length:24}, (_, i) => { const d = new Date(end.getFullYear(), end.getMonth() - 23 + i, 1); return `${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}`; });
+}
+function fcLabels() { return Array.from({length:6}, (_, k) => { const d = new Date(S.day.getFullYear(), S.day.getMonth() + k, 1); return `${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}`; }); }
+
+function renderForecast() {
+  const id = $("fcModel").value || MODELS[0].id, m = mById[id];
+  const f = fitForecastCur(id), p = reorderPlan(m);
+  const hl = histLabels(), fl = fcLabels(), H = S.hist[id];
+  const labels = [...hl, ...fl];
+  const pad = Array(24).fill(null);
+  const fcLine = [...Array(23).fill(null), H[23], ...f.fc.map(Math.round)];
+  mkChart("chFc", {type:"line", data:{labels, datasets:[
+    {label:"상한", data:[...pad, ...f.fc.map((v, k) => Math.round(v + f.band[k]))], borderWidth:0, pointRadius:0, fill:"+1", backgroundColor:"rgba(212,166,74,.18)"},
+    {label:"하한", data:[...pad, ...f.fc.map((v, k) => Math.max(0, Math.round(v - f.band[k])))], borderWidth:0, pointRadius:0, fill:false},
+    {label:"실적", data:[...H, ...Array(6).fill(null)], borderColor:"#8d99a6", borderWidth:2, pointRadius:2, tension:.25},
+    {label:"AI 예측", data:fcLine, borderColor:"#d4a64a", borderWidth:2.5, borderDash:[6,4], pointRadius:c => c.dataIndex >= 24 ? 3.5 : 0, pointBackgroundColor:"#d4a64a", tension:.25}
+  ]}, options:{maintainAspectRatio:false, animation:false, interaction:{mode:"index", intersect:false},
+    plugins:{legend:{display:false}, tooltip:{filter:i => i.raw != null}}, scales:{x:{grid:{display:false}, ticks:{maxTicksLimit:15}}, y:{beginAtZero:true, title:{display:true, text:"월 출고량(대)"}}}}});
+  const acc = (1 - f.mape) * 100;
+  $("fcStats").innerHTML = `
+    <div><small>다음 달 예측</small><strong>${fmt(f.fc[0])}대</strong></div>
+    <div><small>6개월 합계</small><strong>${fmt(f.fc.reduce((a, b) => a + b, 0))}대</strong></div>
+    <div><small>추세</small><strong style="color:${f.slope > 0 ? "var(--warn)" : "var(--info)"}">${f.slope >= 0 ? "▲" : "▼"} ${Math.abs(f.slope / (f.level || 1) * 1200).toFixed(1)}%/년</strong></div>
+    <div><small>백테스트 정확도</small><strong>${acc.toFixed(1)}%</strong></div>
+    <div><small>현재 보유</small><strong>${fmt(p.onHand)}대</strong></div>
+    <div><small>조달기간</small><strong>${m.lead}일</strong></div>`;
+  const peak = f.fc.indexOf(Math.max(...f.fc));
+  $("fcAdvice").innerHTML = `<b class="h">AI 조달 권고 · ${m.name}</b>
+    현재 보유량 ${fmt(p.onHand)}대는 예측 수요 기준 약 <b>${p.cover > 365 ? "1년 이상" : Math.round(p.cover) + "일"}</b>분입니다.
+    조달기간 ${m.lead}일 동안 ${fmt(p.leadDemand)}대가 필요하고, 안전재고 ${fmt(totalSafety(id))}대를 더한 재주문점은 <b>${fmt(p.rop)}대</b>입니다.
+    ${p.onHand + p.pending < p.rop ? `재주문점을 밑돌고 있어 <b>${fmt(p.qty)}대 조달</b>을 권고합니다 (예상 ${(p.qty * m.price).toFixed(1)}백만원).` : `조달중 ${fmt(p.pending)}대를 포함하면 재주문점 이상이므로 추가 조달은 필요하지 않습니다.`}
+    예측상 수요 정점은 <b>${fl[peak]}</b>(${fmt(f.fc[peak])}대)이며, 정점 한 달 전까지 재고를 확보하는 것이 좋습니다.
+    <div style="margin-top:8px"><button class="btn sm pri" id="fcOrderBtn" type="button" ${p.qty > 0 ? "" : "disabled"}>${fmt(p.qty)}대 조달 요청 생성</button></div>`;
+  const b = $("fcOrderBtn"); if (b) b.onclick = () => {
+    S.orders.unshift({id:S.orderSeq++, model:id, qty:p.qty, created:new Date(S.day), status:"승인대기", reason:"수요예측 화면에서 수동 생성", cost:p.qty * m.price});
+    toast(`${m.name} ${fmt(p.qty)}대 조달 요청을 만들었습니다. 조달 요청 메뉴에서 승인하세요.`); pushFeed("info", `조달 요청 생성: ${m.name} ${fmt(p.qty)}대`); renderAll();
+  };
+  const curM = S.day.getMonth();
+  mkChart("chSeason", {type:"bar", data:{labels:MONTHS, datasets:[{data:f.idx.map(v => +v.toFixed(2)), backgroundColor:f.idx.map((v, i) => i === curM ? "#d4a64a" : v > 1.1 ? "rgba(224,163,58,.55)" : "rgba(141,153,166,.45)"), borderRadius:3}]},
+    options:{maintainAspectRatio:false, animation:false, plugins:{legend:{display:false}}, scales:{x:{grid:{display:false}}, y:{beginAtZero:true, suggestedMax:1.6}}}});
+  $("fcTbl").innerHTML = `<thead><tr><th>품목</th>${fl.slice(0, 3).map(l => `<th class="num">${l}</th>`).join("")}<th class="num">보유</th><th class="num">재주문점</th><th class="num">권고 조달</th><th class="num">정확도</th></tr></thead><tbody>` +
+    MODELS.map(mm => { const ff = fitForecastCur(mm.id), pp = reorderPlan(mm);
+      return `<tr><td>${mm.name}</td>${ff.fc.slice(0, 3).map(v => `<td class="num">${fmt(v)}</td>`).join("")}<td class="num">${fmt(pp.onHand)}</td><td class="num">${fmt(pp.rop)}</td>
+      <td class="num" style="color:${pp.onHand + pp.pending < pp.rop ? "var(--warn)" : "inherit"}">${pp.onHand + pp.pending < pp.rop ? fmt(pp.qty) : "-"}</td><td class="num">${((1 - ff.mape) * 100).toFixed(0)}%</td></tr>`; }).join("") + "</tbody>";
+}
+function fitForecastCur(id) {
+  const hist = S.hist[id], full = fitForecast(hist, HIST_START, 6), bt = fitForecast(hist.slice(0, 18), HIST_START, 6), act = hist.slice(18);
+  return {...full, mape:act.reduce((s, v, k) => s + (v ? Math.abs(v - bt.fc[k]) / v : 0), 0) / act.length};
+}
+
+function renderOrders() {
+  const pend = S.orders.filter(o => o.status === "승인대기"), rest = S.orders.filter(o => o.status !== "승인대기");
+  $("ordPendCnt").textContent = `${pend.length}건 · 합계 ${pend.reduce((s, o) => s + o.cost, 0).toFixed(1)}백만원`;
+  $("btnApproveAll").disabled = !pend.length;
+  $("ordPend").innerHTML = pend.length ? `<thead><tr><th>번호</th><th>생성일</th><th>품목</th><th class="num">수량</th><th class="num">예산(백만원)</th><th>AI 근거</th><th></th></tr></thead><tbody>` +
+    pend.map(o => `<tr><td class="mono">REQ-${String(o.id).padStart(4, "0")}</td><td class="mono">${dstr(o.created)}</td><td>${mById[o.model].name}</td><td class="num">${fmt(o.qty)}</td><td class="num">${o.cost.toFixed(1)}</td><td class="disclaimer">${o.reason}</td>
+      <td style="white-space:nowrap"><button class="btn sm pri" data-ap="${o.id}" type="button">승인</button> <button class="btn sm" data-rj="${o.id}" type="button">반려</button></td></tr>`).join("") + "</tbody>"
+    : `<tbody><tr><td class="disclaimer">승인 대기 중인 조달 요청이 없습니다.</td></tr></tbody>`;
+  $("ordHist").innerHTML = rest.length ? `<thead><tr><th>번호</th><th>품목</th><th class="num">수량</th><th>상태</th><th>입고 예정·완료</th></tr></thead><tbody>` +
+    rest.slice(0, 60).map(o => `<tr><td class="mono">REQ-${String(o.id).padStart(4, "0")}</td><td>${mById[o.model].name}</td><td class="num">${fmt(o.qty)}</td>
+      <td><span class="pill ${o.status === "입고완료" ? "p-ok" : o.status === "반려" ? "p-mute" : "p-info"}">${o.status}</span></td>
+      <td class="mono">${o.status === "조달중" ? dstr(o.eta) + ` (D-${Math.max(0, Math.round((o.eta - S.day) / 864e5))})` : o.done ? dstr(o.done) : "-"}</td></tr>`).join("") + "</tbody>"
+    : `<tbody><tr><td class="disclaimer">승인한 조달 요청이 여기에 표시됩니다.</td></tr></tbody>`;
+}
+
+function renderAnomaly() {
+  const open = S.findings.filter(f => f.state === "미조치");
+  $("anoStats").innerHTML = `
+    <div><small>분석 거래</small><strong>${fmt(S.tx.length)}건</strong></div>
+    <div><small>미조치</small><strong style="color:var(--bad)">${open.length}건</strong></div>
+    <div><small>확인 완료</small><strong>${S.findings.filter(f => f.state === "조치완료").length}건</strong></div>
+    <div><small>오탐 처리</small><strong>${S.findings.filter(f => f.state === "오탐").length}건</strong></div>`;
+  $("findings").innerHTML = S.findings.length ? S.findings.map(f => `
+    <div class="finding ${f.state !== "미조치" ? "done" : ""}">
+      <div class="sev" style="background:${f.sev === "bad" ? "var(--bad)" : "var(--warn)"}"></div>
+      <div><div class="ttl">${esc(f.title)}</div><div class="meta">${esc(f.meta)}</div><div class="why">${esc(f.why)}</div></div>
+      <div class="acts"><span class="score" style="color:${f.sev === "bad" ? "var(--bad)" : "var(--warn)"}">위험도 ${f.score}</span>
+        ${f.state === "미조치" ? `<button class="btn sm" data-fx="${f.id}" type="button">조치 완료</button><button class="btn sm ghost" data-fp="${f.id}" type="button">오탐 처리</button>` : `<span class="pill p-mute">${f.state}</span>`}
+      </div>
+    </div>`).join("") : `<div class="card disclaimer">탐지된 이상징후가 없습니다.</div>`;
+}
+
+function renderLifecycle() {
+  const cat = $("lcCat").value;
+  const list = S.assets.filter(a => !cat || mById[a.model].cat === cat).map(a => ({a, r:risk(a)})).sort((x, y) => y.r - x.r);
+  const hi = S.assets.filter(a => risk(a) >= 70), over = S.assets.filter(a => a.age > mById[a.model].life);
+  const budget = hi.reduce((s, a) => s + mById[a.model].price, 0);
+  $("lcKpis").innerHTML = [
+    {lb:"교체 권고 (70점 이상)", v:hi.length + "대", d:`관리 장비의 ${(hi.length / S.assets.length * 100).toFixed(1)}%`, c:"var(--bad)"},
+    {lb:"내용연수 초과", v:over.length + "대", d:"경과연수 > 품목별 내용연수", c:"var(--warn)"},
+    {lb:"차년도 교체 소요 예산", v:budget.toFixed(0) + "백만원", d:"권고 대상 전량 교체 시", c:"var(--info)"}
+  ].map(x => `<div class="card kpi" style="--stripe:${x.c}"><div class="lb">${x.lb}</div><div class="v">${x.v}</div><div class="d">${x.d}</div></div>`).join("");
+  $("lcTbl").innerHTML = `<thead><tr><th>일련번호</th><th>품목</th><th>운용 부대</th><th class="num">경과/내용</th><th class="num">고장</th><th>상태</th><th>위험 점수</th><th>AI 판단</th></tr></thead><tbody>` +
+    list.slice(0, 80).map(({a, r}) => { const m = mById[a.model], col = r >= 70 ? "var(--bad)" : r >= 45 ? "var(--warn)" : "var(--ok)";
+      const act = r >= 70 ? '<span class="pill p-bad">교체</span>' : r >= 45 ? '<span class="pill p-warn">예방정비</span>' : '<span class="pill p-ok">계속 운용</span>';
+      return `<tr><td class="mono">${a.sn}</td><td>${m.name}</td><td>${a.unit}</td><td class="num">${a.age.toFixed(1)}/${m.life}년</td><td class="num">${a.fails}</td><td><span class="pill ${statusPill(a.status)}">${a.status}</span></td>
+      <td><div style="display:flex;align-items:center;gap:8px"><span class="mono" style="width:22px">${r}</span><div class="bar" style="flex:1"><span style="width:${r}%;background:${col}"></span></div></div></td><td>${act}</td></tr>`; }).join("") + "</tbody>";
+  mkChart("chWeights", {type:"bar", data:{labels:["경과연수 비율", "누적 고장", "가동시간", "최근 90일 고장"], datasets:[{data:[W.age, W.fail, W.hours, W.recent].map(v => v * 100), backgroundColor:["#d4a64a", "#e0645a", "#5fa8c9", "#e0a33a"], borderRadius:3, barThickness:16}]},
+    options:{indexAxis:"y", maintainAspectRatio:false, animation:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c => ` 가중치 ${c.raw}%`}}}, scales:{x:{beginAtZero:true, max:50, ticks:{callback:v => v + "%"}}, y:{grid:{display:false}}}}});
+  const byCat = {}; hi.forEach(a => { const c = mById[a.model].cat; byCat[c] = (byCat[c] || 0) + 1; });
+  const topCat = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+  const byUnit = {}; hi.forEach(a => { byUnit[a.unit] = (byUnit[a.unit] || 0) + 1; });
+  const topUnit = Object.entries(byUnit).sort((a, b) => b[1] - a[1])[0];
+  $("lcAdvice").innerHTML = `<b class="h">AI 교체 계획 제안</b>교체 권고 장비는 ${topCat.slice(0, 3).map(([c, n]) => `${c} ${n}대`).join(", ")} 순으로 많습니다.
+    ${topUnit ? `부대별로는 ${topUnit[0]}에 ${topUnit[1]}대가 몰려 있어 일괄 교체하면 설치·폐기 출장을 줄일 수 있습니다.` : ""}
+    수요가 적은 5~7월에 교체 작업을 배치하면 신학기·전입 시기(2~3월) 재고와 겹치지 않습니다.`;
+}
+
+/* ---------- AI 도우미 ---------- */
+const CHIPS = ["오늘 상황 요약해줘", "재고 부족한 품목은?", "노트북 수요 예측", "제2지원대 재고", "교체가 시급한 장비", "이상징후 알려줘", "보안 USB 재고"];
+function findModel(q) {
+  const alias = {"노트북":"NB-14", "강화":"NB-RG", "야전":"NB-RG", "데스크톱":"DT-01", "pc":"DT-01", "컴퓨터":"DT-01", "모니터":"MN-24", "서버":"SV-2U", "스위치":"SW-48", "라우터":"RT-ED", "프린터":"PR-LA", "usb":"US-64", "태블릿":"TB-TC", "단말":"TB-TC", "ups":"UP-3K", "hdd":"HD-8T", "하드":"HD-8T", "디스크":"HD-8T"};
+  const lq = q.toLowerCase();
+  const exact = MODELS.find(m => lq.includes(m.id.toLowerCase()) || lq.includes(m.name.toLowerCase()));
+  if (exact) return exact;
+  // 더 구체적인 별칭 우선
+  const keys = Object.keys(alias).sort((a, b) => b.length - a.length);
+  for (const k of keys) if (lq.includes(k)) return mById[alias[k]];
+  return null;
+}
+function answer(q) {
+  const lq = q.toLowerCase().replace(/\s+/g, "");
+  const depot = DEPOTS.find(d => lq.includes(d)) || (lq.includes("중앙") ? "중앙보급창" : lq.match(/([123])지원/) ? `제${lq.match(/([123])지원/)[1]}지원대` : null);
+  const m = findModel(q);
+  if (/요약|브리핑|상황|현황판/.test(lq) && !m && !depot) {
+    renderDashboard();
+    return `<p>${$("briefing").innerHTML.replace(/<b class="h">.*?<\/b>/, "")}</p>`;
+  }
+  if (/이상|의심|탐지|부정|분실/.test(lq)) {
+    const open = S.findings.filter(f => f.state === "미조치");
+    if (!open.length) return "<p>현재 미조치 이상징후가 없습니다.</p>";
+    return `<p>미조치 이상징후는 <b>${open.length}건</b>입니다. 위험도 순 상위 항목입니다.</p><table><tr><th>위험도</th><th>내용</th><th>세부</th></tr>${open.slice(0, 5).map(f => `<tr><td class="num">${f.score}</td><td>${esc(f.title)}</td><td class="disclaimer">${esc(f.meta)}</td></tr>`).join("")}</table><p style="margin-top:8px"><a href="#anomaly" style="color:var(--accent)">AI 이상탐지 화면에서 조치하기</a></p>`;
+  }
+  if (/교체|노후|고장|수명|불용/.test(lq)) {
+    const list = S.assets.filter(a => !m || a.model === m.id).map(a => ({a, r:risk(a)})).sort((x, y) => y.r - x.r).slice(0, 6);
+    return `<p>${m ? m.name + " 중 " : ""}고장위험 점수가 높은 장비입니다. 70점 이상은 교체를 권고합니다.</p><table><tr><th>일련번호</th><th>품목</th><th>부대</th><th class="num">경과</th><th class="num">고장</th><th class="num">점수</th></tr>${list.map(({a, r}) => `<tr><td class="mono">${a.sn}</td><td>${mById[a.model].name}</td><td>${a.unit}</td><td class="num">${a.age.toFixed(1)}년</td><td class="num">${a.fails}</td><td class="num" style="color:${r >= 70 ? "var(--bad)" : "inherit"}">${r}</td></tr>`).join("")}</table>`;
+  }
+  if (/예측|전망|수요|다음달|내년|필요/.test(lq) && m) {
+    const f = fitForecastCur(m.id), p = reorderPlan(m), fl = fcLabels();
+    return `<p><b>${m.name}</b> 향후 6개월 수요 예측입니다 (백테스트 정확도 ${((1 - f.mape) * 100).toFixed(0)}%).</p><table><tr>${fl.map(l => `<th class="num">${l}</th>`).join("")}</tr><tr>${f.fc.map((v, k) => `<td class="num">${fmt(v)}<br><span class="disclaimer">±${fmt(f.band[k])}</span></td>`).join("")}</tr></table>
+      <p style="margin-top:8px">보유 ${fmt(p.onHand)}대로 약 ${p.cover > 365 ? "1년 이상" : Math.round(p.cover) + "일"} 버틸 수 있습니다. ${p.onHand + p.pending < p.rop ? `재주문점 ${fmt(p.rop)}대를 밑돌아 <b>${fmt(p.qty)}대 조달</b>을 권고합니다.` : "당장 추가 조달은 필요하지 않습니다."}</p>`;
+  }
+  if (/부족|모자|소진|미달|보충|조달|발주/.test(lq)) {
+    const low = lowCells().filter(x => (!depot || x.d === depot) && (!m || x.m.id === m.id)).sort((a, b) => a.c.qty / a.c.safety - b.c.qty / b.c.safety);
+    const pend = S.orders.filter(o => o.status === "승인대기").length;
+    if (!low.length) return `<p>${depot || "전 창고"} 기준 안전재고 미달 품목이 없습니다.</p>`;
+    return `<p>${depot || "전 창고"} 안전재고 미달 <b>${low.length}건</b>입니다.${pend ? ` 승인 대기 중인 AI 조달 제안이 ${pend}건 있습니다.` : ""}</p><table><tr><th>창고</th><th>품목</th><th class="num">재고</th><th class="num">안전</th><th class="num">부족</th></tr>${low.slice(0, 10).map(x => `<tr><td>${x.d}</td><td>${x.m.name}</td><td class="num">${x.c.qty}</td><td class="num">${x.c.safety}</td><td class="num" style="color:var(--bad)">${x.c.safety - x.c.qty}</td></tr>`).join("")}</table>`;
+  }
+  if (m || depot) {
+    const ms = m ? [m] : MODELS, ds = depot ? [depot] : DEPOTS;
+    const rows = []; ms.forEach(mm => ds.forEach(d => rows.push({mm, d, c:S.stock[mm.id][d]})));
+    const sum = rows.reduce((s, r) => s + r.c.qty, 0);
+    return `<p>${depot || "전 창고"} ${m ? m.name : "전 품목"} 재고는 합계 <b>${fmt(sum)}대</b>입니다.</p><table><tr>${m ? "<th>창고</th>" : "<th>품목</th>"}<th class="num">재고</th><th class="num">안전재고</th><th>상태</th></tr>${rows.map(r => `<tr><td>${m ? r.d : r.mm.name}${!m || depot ? "" : ""}</td><td class="num">${r.c.qty}</td><td class="num">${r.c.safety}</td><td>${pillOf(cellState(r.c))}</td></tr>`).join("")}</table>`;
+  }
+  return `<p>질문을 이해하지 못했습니다. 품목명(노트북, 서버, 보안 USB 등), 창고명(중앙보급창, 제1~3지원대), 또는 "부족", "예측", "교체", "이상징후" 같은 말을 넣어 다시 물어봐 주세요.</p>`;
+}
+function addMsg(who, html) {
+  const d = document.createElement("div"); d.className = "msg " + who;
+  d.innerHTML = who === "a" ? `<div class="who">AI 군수 도우미</div>${html}` : esc(html);
+  $("msgs").appendChild(d); $("msgs").scrollTop = $("msgs").scrollHeight; return d;
+}
+function ask(q) {
+  if (!q.trim()) return;
+  addMsg("u", q);
+  const t = addMsg("a", '<span class="disclaimer">데이터 조회 중…</span>');
+  setTimeout(() => { t.innerHTML = `<div class="who">AI 군수 도우미</div>${answer(q)}`; $("msgs").scrollTop = $("msgs").scrollHeight; }, 450 + Math.random() * 400);
+}
+
+/* ---------- 공통 ---------- */
+function toast(t) { const d = document.createElement("div"); d.textContent = t; $("toast").appendChild(d); setTimeout(() => d.remove(), 3800); }
+const TITLES = {dashboard:"종합 상황판", inventory:"재고 현황", forecast:"AI 수요예측", orders:"조달 요청", anomaly:"AI 이상탐지", lifecycle:"수명주기·교체", assistant:"AI 군수 도우미"};
+let VIEW = "dashboard";
+function route() {
+  const h = location.hash.slice(1); VIEW = TITLES[h] ? h : "dashboard";
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + VIEW));
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.v === VIEW));
+  $("viewTitle").textContent = TITLES[VIEW];
+  renderAll();
+}
+function renderAll() {
+  renderBadges();
+  ({dashboard:renderDashboard, inventory:renderInventory, forecast:renderForecast, orders:renderOrders, anomaly:renderAnomaly, lifecycle:renderLifecycle, assistant:() => {}})[VIEW]();
+}
+
+let timer = null;
+function setAuto(on) {
+  clearInterval(timer); timer = null;
+  if (on) timer = setInterval(() => { stepDay(); renderAll(); }, +$("speed").value);
+  $("btnAuto").textContent = on ? "자동 진행 정지" : "자동 진행 시작";
+  $("liveDot").classList.toggle("on", on);
+}
+
+function setup() {
+  const opt = (a, f = x => x) => a.map(x => `<option value="${esc(typeof x === "object" ? x.id : x)}">${esc(f(x))}</option>`).join("");
+  $("invDepot").innerHTML += opt(DEPOTS);
+  const cats = [...new Set(MODELS.map(m => m.cat))];
+  $("invCat").innerHTML += opt(cats); $("lcCat").innerHTML += opt(cats);
+  $("fcModel").innerHTML = opt(MODELS, m => `${m.name} (${m.id})`);
+  $("txModel").innerHTML = opt(MODELS, m => m.name); $("txDepot").innerHTML = opt(DEPOTS); $("txUnit").innerHTML = opt(UNITS);
+  $("txHour").innerHTML = Array.from({length:24}, (_, h) => `<option value="${h}" ${h === 10 ? "selected" : ""}>${String(h).padStart(2, "0")}:00</option>`).join("");
+  ["invQ", "invDepot", "invCat", "invState"].forEach(id => $(id).addEventListener("input", renderInventory));
+  $("lcCat").onchange = renderLifecycle; $("fcModel").onchange = renderForecast;
+  $("btnStep").onclick = () => { stepDay(); renderAll(); };
+  $("btnWeek").onclick = () => { for (let i = 0; i < 7; i++) stepDay(); renderAll(); toast(`7일 진행했습니다. 현재 ${dstr(S.day)}`); };
+  $("btnAuto").onclick = () => setAuto(!timer);
+  $("speed").onchange = () => { if (timer) setAuto(true); };
+  $("btnApproveAll").onclick = () => { const p = S.orders.filter(o => o.status === "승인대기"); p.forEach(o => approve(o.id)); toast(`${p.length}건을 승인했습니다.`); renderAll(); };
+  document.addEventListener("click", e => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.ap) { approve(+t.dataset.ap); renderAll(); }
+    if (t.dataset.rj) { const o = S.orders.find(x => x.id === +t.dataset.rj); o.status = "반려"; pushFeed("info", `조달 반려: ${mById[o.model].name}`); renderAll(); }
+    if (t.dataset.fx || t.dataset.fp) { const f = S.findings.find(x => x.id === +(t.dataset.fx || t.dataset.fp)); f.state = t.dataset.fx ? "조치완료" : "오탐";
+      pushFeed(t.dataset.fx ? "ok" : "info", `이상징후 ${f.state}: ${f.title}`); renderAll(); }
+  });
+  $("btnScan").onclick = () => {
+    const bar = $("scanBar"), sp = bar.firstElementChild; bar.style.display = "block"; let p = 0; $("btnScan").disabled = true;
+    const iv = setInterval(() => { p += 7 + Math.random() * 10; sp.style.width = Math.min(100, p) + "%";
+      if (p >= 100) { clearInterval(iv); const n = runDetection(); bar.style.display = "none"; sp.style.width = 0; $("btnScan").disabled = false;
+        toast(n ? `새 이상징후 ${n}건을 찾았습니다.` : `거래 ${fmt(S.tx.length)}건을 다시 분석했습니다. 새 이상징후는 없습니다.`); renderAll(); } }, 90);
+  };
+  // 입출고 모달
+  const modal = $("txModal");
+  $("btnTx").onclick = () => { modal.classList.add("on"); $("txType").focus(); };
+  $("txCancel").onclick = () => modal.classList.remove("on");
+  modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("on"); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") modal.classList.remove("on"); });
+  $("txSave").onclick = () => {
+    const type = $("txType").value, model = $("txModel").value, depot = $("txDepot").value, qty = Math.max(1, +$("txQty").value || 1), unit = $("txUnit").value, hour = +$("txHour").value;
+    const c = S.stock[model][depot];
+    if (type === "출고" && qty > c.qty) { toast(`${depot}의 ${mById[model].name} 재고가 ${c.qty}대뿐이라 ${qty}대를 출고할 수 없습니다.`); return; }
+    c.qty += type === "출고" ? -qty : qty;
+    if (type === "출고") S.curMonth[model] += qty;
+    addTx({date:new Date(S.day), hour, type, model, qty, depot, unit, handler:"주무관 (사용자)"});
+    const last = S.daily[S.daily.length - 1]; if (dstr(last.date) === dstr(S.day)) { if (type === "출고") last.out += qty; else last.in += qty; }
+    pushFeed(type === "출고" ? "info" : "ok", `${type} 등록: ${depot} ${mById[model].name} ${qty}대 (${unit})`);
+    modal.classList.remove("on");
+    const n = runDetection(); checkReorder();
+    toast(n ? `등록했습니다. AI가 이 거래에서 이상징후 ${n}건을 탐지했습니다.` : "등록했습니다. AI 검사 결과 이상 없음.");
+    renderAll();
+  };
+  // 도우미
+  $("chips").innerHTML = CHIPS.map(c => `<button class="chip" type="button">${c}</button>`).join("");
+  $("chips").onclick = e => { if (e.target.classList.contains("chip")) ask(e.target.textContent); };
+  $("chatForm").addEventListener("submit", e => { e.preventDefault(); ask($("chatIn").value); $("chatIn").value = ""; });
+  addMsg("a", `<p>안녕하세요. 전산장비 재고, 수요예측, 노후장비, 이상징후에 대해 물어보세요. 답변은 현재 모의 일자(${dstr(S.day)})의 시뮬레이션 데이터를 기준으로 합니다.</p>`);
+  window.addEventListener("hashchange", route);
+}
+
+init();
+setup();
+route();
+</script>
+</body>
+</html>
