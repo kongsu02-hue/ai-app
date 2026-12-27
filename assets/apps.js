@@ -16,7 +16,7 @@ window.APPS = [
     desc: "할 일을 한 줄로 적으면 마감일과 중요도를 정리해 주는 과제 관리 앱입니다.",
     tags: ["업무 관리"],
     status: "체험판",
-    link: "https://claude.ai/artifact/NLLiNcCVAQAMNpr6hV4QUP"
+    link: "demo/task-note.html"
   },
   {
     name: "전산장비 AI 재고관리",
