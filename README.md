@@ -17,6 +17,7 @@
 | `assets/apps.js` | 메인 "시연장"에 보일 앱과 시연 링크 목록 |
 | `assets/fun.js` | 시연장 카드 표시 |
 | `demo/recreation.html` | 레크레이션 웹 (시연장에서 연결) |
+| `demo/task-note.html` | 과제 노트 (시연장에서 연결) |
 | `assets/style.css` | 공통 스타일 (색상은 `:root` 변수에서 변경) |
 | `assets/common.js` | 모든 페이지 공통 헤더·메뉴·푸터 |
 | `assets/logo.svg` | 동호회 로고 |
