@@ -45,5 +45,12 @@ window.APPS = [
     tags: ["행사 진행"],
     status: "체험판",
     link: "demo/recreation.html"
+  },
+  {
+    name: "AI 앱 개발 시연 영상",
+    desc: "Claude Code로 시연 디자인 생성 코드를 작성하는 과정(26초)과 그림판에 자동으로 완성되는 결과(57초)를 볼 수 있습니다.",
+    tags: ["시연 영상", "Claude Code"],
+    status: "체험판",
+    link: "demo/demo-video.html"
   }
 ];
