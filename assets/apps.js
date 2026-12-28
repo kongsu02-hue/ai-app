@@ -54,8 +54,8 @@ window.APPS = [
     link: "demo/recreation.html"
   },
   {
-    name: "AI 앱 개발 시연 영상",
-    desc: "Claude Code 제작 과정(26초), 그림판 완성 화면(57초), 원본 화면 녹화(1분 25초), 테트리스(20초)·계산기(16초) 실행 시연 영상을 볼 수 있습니다.",
+    name: "AI 에이전트 데스크톱 시연",
+    desc: "AI 에이전트(Claude Code)가 데스크톱에서 작업하는 제작 과정(26초), 그림판 완성 화면(57초), 원본 화면 녹화(1분 25초), 테트리스(20초)·계산기(16초) 실행 시연 영상을 볼 수 있습니다.",
     tags: ["시연 영상", "Claude Code"],
     status: "체험판",
     link: "demo/demo-video.html"
