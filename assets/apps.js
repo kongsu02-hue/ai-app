@@ -33,6 +33,13 @@ window.APPS = [
     link: "demo/rfp-analyzer.html"
   },
   {
+    name: "제안서 평가 종합",
+    desc: "평가위원이 각자 점수를 입력하면 간사가 편집하고 순위와 결과표로 종합합니다.",
+    tags: ["제안서 평가", "점수 집계"],
+    status: "체험판",
+    link: "demo/proposal-eval.html"
+  },
+  {
     name: "국방 AI 실습 시뮬레이터",
     desc: "표적 탐지 임계값, 예측정비, 데이터 오염, 결심지원 시나리오를 직접 해 보며 AI를 언제 믿을지 배웁니다.",
     tags: ["AI 교육"],

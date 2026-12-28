@@ -20,6 +20,7 @@
 | `demo/task-note.html` | 과제 노트 (시연장에서 연결) |
 | `demo/inventory.html` | 전산장비 AI 재고관리 (시연장에서 연결, 차트는 `demo/lib/chart.umd.js`) |
 | `demo/rfp-analyzer.html` | 국방 RFP 분석기 (시연장에서 연결) |
+| `demo/proposal-eval.html` | 제안서 평가 종합 (시연장에서 연결, 서버 없이 제출 코드로 점수를 모음) |
 | `demo/ai-simulator.html` | 국방 AI 실습 시뮬레이터 (시연장에서 연결) |
 | `assets/style.css` | 공통 스타일 (색상은 `:root` 변수에서 변경) |
 | `assets/common.js` | 모든 페이지 공통 헤더·메뉴·푸터 |

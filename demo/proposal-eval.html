@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="원 AI 앱 개발 동호회 시연장 · 제안서 평가 종합">
+<meta name="referrer" content="no-referrer">
+<title>제안서 평가 종합 | 원 AI앱 개발 동호회</title>
+<link rel="icon" href="../assets/logo.svg">
+<style>
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
+:root {
+  --navy: #0b2f5b; --navy-dark: #071f3d; --blue: #1d5fbf; --blue-light: #e8f0fb;
+  --ink: #1e2124; --sub: #464c53; --muted: #5f6a74; --line: #dfe2e5; --line-strong: #b9c0c7;
+  --bg: #f4f5f6; --card: #fff; --red: #c8102e; --red-soft: #fdecef;
+  --green: #1e7b34; --green-soft: #e7f4ea; --amber: #8a5300; --amber-soft: #fff3dc;
+  --radius: 4px; color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #7fb0f5; outline-offset: 1px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+.num { font-variant-numeric: tabular-nums; }
+
+.top { background: var(--navy); color: #fff; }
+.top .wrap { padding-top: 18px; padding-bottom: 18px; }
+.top .crumb { font-size: 14px; opacity: .85; color: #fff; }
+.top h1 { font-size: 24px; line-height: 1.35; font-weight: 800; }
+.top p { opacity: .9; font-size: 15px; }
+.trial { background: var(--amber-soft); color: var(--amber); font-size: 14px; }
+.trial .wrap { padding-top: 8px; padding-bottom: 8px; }
+
+.roles { background: #fff; border-bottom: 1px solid var(--line); }
+.roles .wrap { display: flex; }
+.roles button { flex: 1; max-width: 240px; min-height: 54px; border: 0; background: none; font-size: 17px; font-weight: 700; color: var(--muted); border-bottom: 3px solid transparent; }
+.roles button[aria-pressed="true"] { color: var(--blue); border-color: var(--blue); }
+.subtabs { display: flex; gap: 6px; overflow-x: auto; margin: 18px 0 14px; padding: 3px; }
+.subtabs button { flex: none; border: 1px solid var(--line-strong); background: #fff; min-height: 42px; padding: 0 16px; border-radius: 21px; font-weight: 600; color: var(--sub); }
+.subtabs button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+main { padding-bottom: 60px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+.card h2 { font-size: 19px; line-height: 1.4; }
+.card h3 { font-size: 16px; }
+.card .lead { color: var(--muted); font-size: 15px; margin-bottom: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.between { justify-content: space-between; }
+.btn { min-height: 44px; padding: 8px 16px; border-radius: var(--radius); border: 1px solid var(--line-strong); background: #fff; font-weight: 600; font-size: 15px; }
+.btn:hover { border-color: var(--navy); }
+.btn.main { background: var(--navy); border-color: var(--navy); color: #fff; }
+.btn.main:hover { background: var(--navy-dark); }
+.btn.danger { color: var(--red); }
+.btn.small { min-height: 38px; padding: 4px 12px; font-size: 14px; }
+.btn:disabled { opacity: .5; cursor: default; }
+label.f { display: block; font-size: 14px; font-weight: 600; color: var(--sub); }
+input[type=text], input[type=date], input[type=number], select, textarea { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: #fff; font-size: 16px; font-weight: 400; }
+textarea { min-height: 78px; resize: vertical; }
+input[type=number] { text-align: right; }
+.bad { border-color: var(--red) !important; background: var(--red-soft) !important; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stack { display: grid; gap: 8px; }
+.tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 1px 8px; border-radius: 3px; background: var(--bg); color: var(--sub); white-space: nowrap; }
+.tag.ok { background: var(--green-soft); color: var(--green); }
+.tag.wait { background: var(--amber-soft); color: var(--amber); }
+.tag.no { background: var(--red-soft); color: var(--red); }
+.tag.edit { background: var(--blue-light); color: var(--blue); }
+.note { background: var(--blue-light); padding: 10px 14px; font-size: 15px; border-radius: var(--radius); margin-bottom: 14px; }
+.note.warn { background: var(--amber-soft); color: var(--amber); }
+.note.err { background: var(--red-soft); color: var(--red); }
+
+/* 위원 입력 */
+.coTabs { display: flex; gap: 8px; overflow-x: auto; padding: 3px; margin-bottom: 12px; }
+.coTabs button { flex: 1 0 128px; text-align: left; padding: 10px 12px; border: 1px solid var(--line-strong); background: #fff; border-radius: var(--radius); }
+.coTabs button[aria-pressed="true"] { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); background: var(--blue-light); }
+.coTabs b { display: block; line-height: 1.35; }
+.coTabs span { font-size: 14px; color: var(--muted); }
+.item { padding: 14px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center; }
+.item .cat { font-size: 14px; color: var(--muted); }
+.item .nm { font-weight: 700; line-height: 1.4; }
+.item .in { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.item .in input { width: 88px; font-size: 18px; font-weight: 700; }
+.chips { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.chips button { border: 1px solid var(--line); background: var(--bg); border-radius: var(--radius); min-height: 48px; padding: 4px 2px; font-size: 13px; line-height: 1.3; color: var(--sub); }
+.chips button b { display: block; font-size: 15px; color: var(--ink); }
+.chips button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.chips button[aria-pressed="true"] b { color: #fff; }
+.sumbar { position: sticky; bottom: 0; background: #fff; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 10px 14px; box-shadow: 0 -4px 14px rgba(7, 31, 61, .1); }
+.sumbar strong { font-size: 20px; }
+
+/* 표 */
+.tw { overflow-x: auto; margin: 10px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; border-top: 2px solid var(--navy); }
+th, td { border-bottom: 1px solid var(--line); padding: 9px 10px; text-align: right; white-space: nowrap; }
+th { background: var(--bg); font-weight: 700; color: var(--sub); }
+th:first-child, td:first-child, .l { text-align: left !important; }
+td.wrapc, th.wrapc { white-space: normal; min-width: 130px; }
+td input[type=number] { width: 78px; min-height: 40px; padding: 4px 6px; }
+td input[type=text], td select { min-width: 110px; }
+.cut { color: var(--muted); text-decoration: line-through; }
+.first td { background: var(--blue-light); font-weight: 700; }
+.rank { font-size: 18px; font-weight: 800; color: var(--navy); }
+tfoot td { font-weight: 700; background: var(--bg); }
+.ops { border-top: 1px solid var(--line); padding: 10px 0; }
+.ops h3 { margin-bottom: 4px; }
+.ops p { font-size: 15px; white-space: pre-wrap; }
+.log { padding: 0; list-style: none; font-size: 14px; }
+.log li { border-top: 1px solid var(--line); padding: 8px 0; }
+.log time { color: var(--muted); margin-right: 8px; }
+.sign { display: none; }
+.code { font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; min-height: 110px; }
+dialog { border: 0; border-radius: 6px; padding: 22px; width: min(440px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(0, 0, 0, .3); }
+dialog::backdrop { background: rgba(7, 31, 61, .5); }
+dialog p { margin: 8px 0 18px; color: var(--sub); white-space: pre-wrap; }
+dialog .row { justify-content: flex-end; }
+#toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--navy-dark); color: #fff; padding: 10px 18px; border-radius: var(--radius); z-index: 20; font-size: 15px; width: max-content; max-width: calc(100vw - 32px); }
+footer { font-size: 14px; color: var(--muted); padding-bottom: 32px; }
+footer a { color: var(--blue); }
+
+@media (max-width: 640px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .card { padding: 16px 14px; }
+  .subtabs { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; }
+  .subtabs button { padding: 0 2px; font-size: 15px; border-radius: var(--radius); }
+  .coTabs button { flex-basis: 98px; padding: 10px 8px; }
+  .coTabs span { font-size: 13px; }
+  table { font-size: 14px; }
+  th, td { padding: 8px 6px; }
+  .tcol { display: none; }
+  .setItem { grid-template-columns: 1fr 76px 44px !important; }
+  .setItem .c1 { grid-column: 1 / -1; }
+}
+.setItem { display: grid; grid-template-columns: 170px 1fr 90px 44px; gap: 8px; }
+.setOne { display: grid; grid-template-columns: 1fr 44px; gap: 8px; }
+.x { border: 1px solid var(--line); background: #fff; border-radius: var(--radius); color: var(--red); min-height: 44px; font-size: 18px; padding: 0; }
+.setItem + .setItem { border-top: 1px dashed var(--line); padding-top: 8px; }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff; font-size: 11pt; }
+  .top, .trial, .roles, .subtabs, footer, #toast, .noprint { display: none !important; }
+  .card { border: 0; padding: 0; margin-bottom: 14px; }
+  .wrap { padding: 0; max-width: none; }
+  .tw { overflow: visible; }
+  table { font-size: 9.5pt; }
+  th, td { padding: 5px 6px; white-space: normal; }
+  .sign { display: block; }
+  tr, .ops { break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="crumb" href="../index.html#demo">원 AI앱 개발 동호회 시연장</a>
+  <h1>제안서 평가 종합</h1>
+  <p id="subtitle"></p>
+</div></header>
+<div class="trial"><div class="wrap"><b>체험판</b> 가상의 사업과 업체로 체험해 주세요. 입력한 내용은 서버로 보내지 않고 이 기기의 브라우저에만 저장됩니다.</div></div>
+<nav class="roles" id="roles" aria-label="역할 선택"><div class="wrap">
+  <button type="button" data-act="role" data-v="member">평가위원</button>
+  <button type="button" data-act="role" data-v="admin">간사</button>
+</div></nav>
+<main class="wrap" id="main"></main>
+<footer class="wrap"><a href="../index.html#demo">시연장 목록으로 돌아가기</a></footer>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"><h2 id="dlgT"></h2><p id="dlgP"></p><div class="row"><button type="button" class="btn" id="dlgN">취소</button><button type="button" class="btn main" id="dlgY">확인</button></div></dialog>
+<noscript>이 앱은 자바스크립트를 켜야 사용할 수 있습니다.</noscript>
+
+<script>
+(function () {
+"use strict";
+/* ---------- 도구 ---------- */
+var KEY = "proposal-eval-v1", MKEY = "proposal-eval-member-";
+var $ = function (id) { return document.getElementById(id); };
+var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+var r2 = function (n) { return Math.round((n + 1e-9) * 100) / 100; };
+var f2 = function (n) { return n == null ? "-" : r2(n).toFixed(2); };
+var isNum = function (n) { return typeof n === "number" && isFinite(n); };
+var uid = function () { return "x" + Array.from(crypto.getRandomValues(new Uint8Array(4)), function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); };
+var okId = function (s) { return typeof s === "string" && /^[a-z][a-z0-9]{0,15}$/.test(s) && s !== "constructor"; };
+var str = function (s, n) { return typeof s === "string" ? s.slice(0, n) : ""; };
+var when = function (t) { return new Date(t).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }); };
+var own = function (o, k) { return o && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined; };
+function toNum(s) { if (String(s).trim() === "") return null; var n = Number(s); return isFinite(n) ? r2(n) : null; }
+function byId(arr, id) { return arr.find(function (x) { return x.id === id; }); }
+var memStore = {};
+function load(k) { try { var s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return memStore[k] || null; } }
+var saveWarned = false;
+function put(k, v) { memStore[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { if (!saveWarned) { saveWarned = true; toast("이 브라우저에는 저장할 수 없습니다. 창을 닫으면 내용이 사라집니다."); } } }
+var tt;
+function toast(m) { var t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(function () { t.hidden = true; }, 3600); }
+function ask(title, body, yes) {
+  return new Promise(function (res) {
+    var d = $("dlg"), done = function (v) { d.onclose = null; if (d.open) d.close(); res(v); };
+    $("dlgT").textContent = title; $("dlgP").textContent = body; $("dlgY").textContent = yes || "확인";
+    $("dlgY").onclick = function () { done(true); }; $("dlgN").onclick = function () { done(false); };
+    d.onclose = function () { res(false); }; d.showModal();
+  });
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
+    var ok = false; try { ok = document.execCommand("copy"); } catch (e2) {} t.remove(); return ok;
+  }
+}
+async function share(text, msg) {
+  if (navigator.share) { try { await navigator.share({ text: text }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  toast(await copy(text) ? msg : "복사하지 못했습니다. 글을 길게 눌러 직접 복사해 주세요.");
+}
+
+/* ---------- 제출 코드·위원 링크 (서버 없이 자료 전달) ---------- */
+function b64(u8) { var s = ""; u8.forEach(function (b) { s += String.fromCharCode(b); }); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function unb64(s) { return Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), function (c) { return c.charCodeAt(0); }); }
+function sum(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ("000000" + (h >>> 0).toString(36)).slice(-6); }
+async function pipe(u8, S, kind) { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new S(kind))).arrayBuffer()); }
+async function pack(obj) {
+  var u = new TextEncoder().encode(JSON.stringify(obj)), z = "0";
+  try { u = await pipe(u, CompressionStream, "deflate-raw"); z = "1"; } catch (e) {}
+  var body = z + b64(u); return "PE1." + body + "." + sum(body);
+}
+var CODE = /PE1\.([01][A-Za-z0-9_-]+)\.([0-9a-z]{6})/g;
+async function unpack(body, chk) {
+  if (sum(body) !== chk) throw new Error("sum");
+  var u = unb64(body.slice(1)); if (body[0] === "1") u = await pipe(u, DecompressionStream, "deflate-raw");
+  return JSON.parse(new TextDecoder().decode(u));
+}
+
+/* ---------- 자료 ---------- */
+function cleanConfig(c) {
+  if (!c || !okId(c.id)) return null;
+  var list = function (a, f) { var seen = {}; return (Array.isArray(a) ? a : []).slice(0, 60).filter(function (x) { if (!x || !okId(x.id) || seen[x.id]) return false; return (seen[x.id] = true); }).map(f); };
+  var o = c.opt || {};
+  return {
+    id: c.id, title: str(c.title, 120), date: /^\d{4}-\d\d-\d\d$/.test(c.date) ? c.date : "",
+    companies: list(c.companies, function (x) { return { id: x.id, name: str(x.name, 60), price: isNum(x.price) ? x.price : null }; }),
+    items: list(c.items, function (x) { return { id: x.id, cat: str(x.cat, 40), name: str(x.name, 100), max: isNum(x.max) && x.max > 0 ? x.max : 0 }; }),
+    members: list(c.members, function (x) { return { id: x.id, name: str(x.name, 40) }; }),
+    opt: { agg: ["all", "total", "item"].indexOf(o.agg) >= 0 ? o.agg : "total", ratio: isNum(o.ratio) ? Math.min(100, Math.max(1, o.ratio)) : 90, cut: isNum(o.cut) ? Math.min(100, Math.max(0, o.cut)) : 85 }
+  };
+}
+function cleanSheet(s) {
+  var out = { v: {}, c: {} }; s = s || {};
+  Object.keys(s.v || {}).forEach(function (c) { if (!okId(c)) return; out.v[c] = {}; Object.keys(s.v[c] || {}).forEach(function (i) { if (okId(i) && isNum(s.v[c][i])) out.v[c][i] = s.v[c][i]; }); });
+  Object.keys(s.c || {}).forEach(function (c) { if (okId(c)) out.c[c] = str(s.c[c], 1000); });
+  return out;
+}
+function cleanState(d) {
+  var c = cleanConfig(d); if (!c) return null;
+  c.subs = {}; c.drafts = {};
+  Object.keys(d.subs || {}).forEach(function (m) { if (!okId(m)) return; var s = d.subs[m] || {}, x = cleanSheet(s); x.at = isNum(s.at) ? s.at : 0; x.edited = !!s.edited; c.subs[m] = x; });
+  Object.keys(d.drafts || {}).forEach(function (m) { if (okId(m)) c.drafts[m] = cleanSheet(d.drafts[m]); });
+  c.log = (Array.isArray(d.log) ? d.log : []).slice(-500).map(function (l) { return { at: isNum(l && l.at) ? l.at : 0, t: str(l && l.t, 600) }; });
+  return c;
+}
+function sample() {
+  var items = [["사업 이해도", "사업 목적과 현황 이해", 10], ["사업 이해도", "추진 전략의 타당성", 10], ["기술 부문", "시스템 구성과 기능 구현 방안", 25], ["기술 부문", "보안 대책", 15], ["사업 관리", "일정과 품질 관리", 15], ["사업 관리", "투입 인력의 전문성", 15], ["지원 부문", "교육과 유지보수", 10]]
+    .map(function (a, i) { return { id: "i" + (i + 1), cat: a[0], name: a[1], max: a[2] }; });
+  var d = { id: "sample", title: "(가상) AI 업무지원 시스템 구축", date: "2027-01-15", items: items,
+    companies: [{ id: "c1", name: "가온소프트", price: 9.2 }, { id: "c2", name: "나래시스템", price: 9.6 }, { id: "c3", name: "다솜테크", price: 10 }],
+    members: ["김하나", "이두리", "박서진", "최도윤", "정해솔"].map(function (n, i) { return { id: "m" + (i + 1), name: n }; }),
+    opt: { agg: "total", ratio: 90, cut: 85 }, subs: {}, drafts: {}, log: [] };
+  var raw = {
+    m1: [[9, 9, 23, 14, 14, 13, 9], [9, 9, 22, 13, 13, 14, 9], [8, 8, 20, 12, 12, 12, 8]],
+    m2: [[10, 9, 24, 14, 13, 14, 9], [9, 9, 24, 14, 14, 14, 9], [8, 9, 21, 12, 12, 13, 8]],
+    m3: [[8, 8, 21, 13, 13, 13, 8], [9, 10, 23, 14, 14, 13, 10], [8, 8, 19, 12, 13, 12, 9]],
+    m4: [[9, 10, 24, 14, 14, 14, 9], [8, 8, 21, 13, 13, 12, 8], [9, 8, 21, 13, 12, 12, 8]] };
+  var op = { m1: ["구현 방안이 구체적입니다.", "유지보수 계획이 충실합니다.", "보안 대책 보완이 필요합니다."], m3: ["", "추진 전략이 현실적입니다.", "인력 투입 근거가 부족합니다."] };
+  Object.keys(raw).forEach(function (m, k) {
+    var s = { at: Date.now() - (4 - k) * 600000, v: {}, c: {}, edited: false };
+    raw[m].forEach(function (a, ci) { var cid = "c" + (ci + 1); s.v[cid] = {}; a.forEach(function (x, ii) { s.v[cid]["i" + (ii + 1)] = x; }); if (op[m] && op[m][ci]) s.c[cid] = op[m][ci]; });
+    d.subs[m] = s; d.log.push({ at: s.at, t: d.members[k].name + " 위원 점수 제출" });
+  });
+  return d;
+}
+function blank() {
+  return { id: uid(), title: "", date: "", items: [{ id: uid(), cat: "", name: "", max: 0 }], companies: [{ id: uid(), name: "", price: null }, { id: uid(), name: "", price: null }],
+    members: [1, 2, 3].map(function () { return { id: uid(), name: "" }; }), opt: { agg: "total", ratio: 90, cut: 85 }, subs: {}, drafts: {}, log: [] };
+}
+
+/* ---------- 계산 ---------- */
+var maxSum = function (d) { return r2(d.items.reduce(function (a, i) { return a + i.max; }, 0)); };
+var getV = function (s, c, i) { var v = own(own(s && s.v, c), i); return isNum(v) ? v : null; };
+var validV = function (v, max) { return v != null && v >= 0 && v <= max; };
+var coTotal = function (d, s, c) { return r2(d.items.reduce(function (a, i) { return a + (getV(s, c, i.id) || 0); }, 0)); };
+function missing(d, s, c) { return d.items.filter(function (i) { return !validV(getV(s, c, i.id), i.max); }).length; }
+function complete(d, s) { return !!s && d.items.length > 0 && d.companies.length > 0 && d.companies.every(function (c) { return !missing(d, s, c.id); }); }
+var avg = function (a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; };
+// 최고점 1개와 최저점 1개를 뺀다 (3명 이상일 때). 같은 점수가 여럿이어도 1개씩만 뺀다.
+function trim(arr) {
+  if (arr.length < 3) return { avg: arr.length ? avg(arr) : null, hi: -1, lo: -1 };
+  var hi = 0, lo = 0; arr.forEach(function (v, k) { if (v > arr[hi]) hi = k; if (v <= arr[lo]) lo = k; });
+  if (hi === lo) lo = hi ? 0 : 1;
+  return { avg: avg(arr.filter(function (_, k) { return k !== hi && k !== lo; })), hi: hi, lo: lo };
+}
+function compute(d) {
+  var ms = d.members.filter(function (m) { return complete(d, own(d.subs, m.id)); }), M = maxSum(d), needPrice = d.opt.ratio < 100;
+  var rows = d.companies.map(function (c) {
+    var tot = ms.map(function (m) { return coTotal(d, d.subs[m.id], c.id); });
+    var t = d.opt.agg === "all" ? { avg: tot.length ? avg(tot) : null, hi: -1, lo: -1 } : trim(tot);
+    var items = d.items.map(function (i) {
+      var vs = ms.map(function (m) { return getV(d.subs[m.id], c.id, i.id); });
+      if (!vs.length) return null;
+      if (d.opt.agg === "all") return avg(vs);
+      if (d.opt.agg === "item") return trim(vs).avg;
+      return avg(vs.filter(function (_, k) { return k !== t.hi && k !== t.lo; }));
+    });
+    var raw = !ms.length ? null : d.opt.agg === "item" ? items.reduce(function (a, b) { return a + b; }, 0) : t.avg;
+    var tech = raw == null || !M ? null : r2(raw / M * d.opt.ratio);
+    var priceOk = !needPrice || validV(c.price, r2(100 - d.opt.ratio));
+    return { c: c, tot: tot, hi: d.opt.agg === "total" ? t.hi : -1, lo: d.opt.agg === "total" ? t.lo : -1, items: items, raw: raw, tech: tech, price: needPrice ? (priceOk ? c.price : null) : 0,
+      priceOk: priceOk, total: tech == null ? null : r2(tech + (needPrice && priceOk ? c.price : 0)), pass: raw != null && M > 0 && raw / M * 100 + 1e-9 >= d.opt.cut };
+  });
+  var ord = rows.filter(function (r) { return r.total != null && r.pass; }).sort(function (a, b) { return b.total - a.total || b.tech - a.tech; });
+  ord.forEach(function (r, k) { var p = ord[k - 1]; r.rank = p && p.total === r.total && p.tech === r.tech ? p.rank : k + 1; });
+  var rest = rows.filter(function (r) { return r.total == null || !r.pass; }).sort(function (a, b) { return (b.total || 0) - (a.total || 0); });
+  return { ms: ms, M: M, rows: rows, ranked: ord.concat(rest), needPrice: needPrice, priceOk: rows.every(function (r) { return r.priceOk; }) };
+}
+
+/* ---------- 상태 ---------- */
+var S = cleanState(load(KEY)) || sample();
+var J = null; // 위원 링크로 들어왔을 때의 평가 자료
+var ui = { role: "admin", tab: "result", member: "", co: "", editM: "", mask: false, miss: false, code: "", edits: {}, reason: "" };
+var save = function () { put(KEY, S); };
+var saveJ = function () { put(MKEY + J.cfg.id, { me: J.me, draft: J.draft, sentAt: J.sentAt }); };
+function addLog(t) { S.log.push({ at: Date.now(), t: t }); if (S.log.length > 500) S.log.shift(); }
+var memberName = function (d, m) { return m.name || "위원 " + (d.members.indexOf(m) + 1); };
+var coName = function (d, c) { return c.name || "업체 " + (d.companies.indexOf(c) + 1); };
+var itName = function (d, i) { return i.name || "항목 " + (d.items.indexOf(i) + 1); };
+
+/* ---------- 화면 ---------- */
+function render() {
+  var d = J ? J.cfg : S;
+  $("subtitle").textContent = (d.title || "사업명 미입력") + (d.date ? " · 평가일 " + d.date : "");
+  $("roles").hidden = !!J;
+  document.querySelectorAll("#roles button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.v === ui.role); });
+  var h;
+  if (J) h = memberView(J.cfg, J.me, J.draft, false);
+  else if (ui.role === "member") {
+    var sub = own(S.subs, ui.member);
+    if (!byId(S.members, ui.member)) ui.member = "";
+    h = memberView(S, ui.member, sub || own(S.drafts, ui.member), !!sub);
+  } else h = tabs() + ({ result: resultView, status: statusView, edit: editView, setup: setupView }[ui.tab])();
+  $("main").innerHTML = h;
+}
+function tabs() {
+  return '<div class="subtabs" role="group" aria-label="간사 메뉴">' + [["result", "종합 결과"], ["status", "제출 현황"], ["edit", "점수 편집"], ["setup", "평가 설정"]].map(function (t) {
+    return '<button type="button" data-act="tab" data-v="' + t[0] + '" aria-pressed="' + (ui.tab === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>";
+}
+
+/* 위원 */
+function memberView(d, me, sheet, locked) {
+  var h = '<div class="card" style="margin-top:18px"><label class="f">평가위원 선택<select data-ch="me"><option value="">이름을 고르세요</option>' +
+    d.members.map(function (m) { return '<option value="' + m.id + '"' + (m.id === me ? " selected" : "") + ">" + esc(memberName(d, m)) + (!J && own(d.subs, m.id) ? " (제출 완료)" : "") + "</option>"; }).join("") + "</select></label></div>";
+  if (!me) return h + '<div class="note">이름을 고르면 점수 입력 화면이 열립니다. 다른 위원의 점수는 보이지 않습니다.</div>';
+  if (!d.items.length || !d.companies.length) return h + '<div class="note warn">간사가 평가항목과 업체를 먼저 등록해야 합니다.</div>';
+  sheet = sheet || { v: {}, c: {} };
+  if (!byId(d.companies, ui.co)) ui.co = d.companies[0].id;
+  var c = byId(d.companies, ui.co), dis = locked ? " disabled" : "";
+  if (locked) h += '<div class="note row between"><span>제출을 마쳤습니다. 고치려면 제출을 취소해 주세요.</span><button type="button" class="btn small" data-act="unsubmit">제출 취소하고 수정</button></div>';
+  h += '<div class="coTabs" role="group" aria-label="업체 선택">' + d.companies.map(function (x) {
+    return '<button type="button" data-act="co" data-v="' + x.id + '" aria-pressed="' + (x.id === c.id) + '"><b>' + esc(coName(d, x)) + '</b><span class="num" id="ct-' + x.id + '">' + coLabel(d, sheet, x.id) + "</span></button>"; }).join("") + "</div>";
+  h += '<div class="card"><h2>' + esc(coName(d, c)) + '</h2><p class="lead" style="margin-bottom:8px">점수를 직접 적거나 등급을 누르세요.</p>' + d.items.map(function (i) {
+    var v = getV(sheet, c.id, i.id), bad = (v != null && !validV(v, i.max)) || (ui.miss && v == null);
+    return '<div class="item"><div><div class="cat">' + esc(i.cat) + '</div><div class="nm">' + esc(itName(d, i)) + '</div></div><div class="in"><input type="number" inputmode="decimal" min="0" step="any" max="' + i.max + '" id="s-' + i.id + '" data-in="score" data-i="' + i.id + '" value="' + (v == null ? "" : v) + '" aria-label="' + esc(itName(d, i)) + ' 점수, 배점 ' + i.max + '" class="' + (bad ? "bad" : "") + '"' + dis + '><span class="num">/ ' + i.max + "점</span></div>" +
+      '<div class="chips" id="ch-' + i.id + '">' + chips(i, v, dis) + "</div></div>"; }).join("") +
+    '<label class="f" style="border-top:1px solid var(--line);padding-top:14px">평가 의견 (선택)<textarea maxlength="1000" data-in="cmt"' + dis + ">" + esc(own(sheet.c, c.id) || "") + "</textarea></label></div>";
+  if (!locked) h += '<div class="sumbar row between"><span id="sb">' + barLabel(d, sheet, c.id) + '</span><button type="button" class="btn main" data-act="submit">' + (J ? "제출 코드 만들기" : "점수 제출") + "</button></div>";
+  if (J && ui.code) h += '<div class="card" id="codeCard" style="margin-top:14px"><h2>간사에게 보내 주세요</h2><p class="lead">아직 간사에게 전달되지 않았습니다. 아래 내용을 카카오톡이나 이메일로 간사에게 보내면 제출이 끝납니다. 점수를 고치면 코드를 다시 만들어 보내세요.</p><textarea class="code" readonly aria-label="제출 코드">' + esc(ui.code) + '</textarea><div class="row" style="margin-top:10px"><button type="button" class="btn main" data-act="sendCode">보내기</button><button type="button" class="btn" data-act="copyCode">복사</button></div></div>';
+  return h;
+}
+function chips(i, v, dis) {
+  return [["매우 우수", 1], ["우수", .9], ["보통", .8], ["미흡", .7], ["매우 미흡", .6]].map(function (g) {
+    var p = r2(i.max * g[1]); return '<button type="button" data-act="chip" data-i="' + i.id + '" data-v="' + p + '" aria-pressed="' + (v === p) + '"' + dis + '><b class="num">' + p + "</b>" + g[0] + "</button>"; }).join("");
+}
+function coLabel(d, s, c) { var m = missing(d, s, c); return m ? (m === d.items.length ? "입력 전" : m + "개 항목 남음") : coTotal(d, s, c) + "점 완료"; }
+function barLabel(d, s, c) { return '합계 <strong class="num">' + coTotal(d, s, c) + '</strong> <span class="num">/ ' + maxSum(d) + "점</span>"; }
+function mySheet() {
+  if (J) return J.draft;
+  if (own(S.subs, ui.member)) return null;
+  return own(S.drafts, ui.member) || (S.drafts[ui.member] = { v: {}, c: {} });
+}
+function setScore(iid, val) {
+  var d = J ? J.cfg : S, s = mySheet(), i = byId(d.items, iid); if (!s || !i) return;
+  var row = own(s.v, ui.co) || (s.v[ui.co] = {}); if (val == null) delete row[iid]; else row[iid] = val;
+  $("s-" + iid).classList.toggle("bad", (val != null && !validV(val, i.max)) || (ui.miss && val == null));
+  $("ch-" + iid).innerHTML = chips(i, val, "");
+  $("ct-" + ui.co).textContent = coLabel(d, s, ui.co); $("sb").innerHTML = barLabel(d, s, ui.co);
+  staleCode(); J ? saveJ() : save();
+}
+function staleCode() { if (J && ui.code) { ui.code = ""; var c = $("codeCard"); if (c) c.remove(); } }
+async function submit() {
+  var d = J ? J.cfg : S, s = mySheet(), miss = d.companies.find(function (c) { return missing(d, s, c.id); });
+  if (miss) {
+    ui.miss = true; ui.co = miss.id; render(); toast(coName(d, miss) + "에 비었거나 배점을 넘은 항목이 있습니다.");
+    var b = document.querySelector("#main .bad"); if (b) { b.scrollIntoView({ block: "center" }); b.focus({ preventScroll: true }); } return;
+  }
+  var me = byId(d.members, J ? J.me : ui.member);
+  if (!await ask("점수를 제출할까요?", memberName(d, me) + "\n" + d.companies.map(function (c) { return coName(d, c) + " " + coTotal(d, s, c.id) + "점"; }).join("\n"), J ? "코드 만들기" : "제출")) return;
+  ui.miss = false;
+  if (J) {
+    J.sentAt = Date.now(); saveJ();
+    var v = {}; d.companies.forEach(function (c) { v[c.id] = {}; d.items.forEach(function (i) { v[c.id][i.id] = getV(s, c.id, i.id); }); });
+    ui.code = "[제안서 평가 제출]\n" + d.title + "\n" + memberName(d, me) + "\n\n" + await pack({ k: "sub", e: d.id, m: J.me, at: J.sentAt, v: v, c: s.c });
+    render(); $("codeCard").scrollIntoView({ block: "start" });
+  } else {
+    var x = cleanSheet(s); x.at = Date.now(); x.edited = false; S.subs[ui.member] = x; delete S.drafts[ui.member];
+    addLog(memberName(S, me) + " 위원 점수 제출"); save(); render(); window.scrollTo(0, 0); toast("제출했습니다. 간사의 종합 결과에 반영되었습니다.");
+  }
+}
+
+/* 간사: 종합 */
+function resultView() {
+  var R = compute(S), d = S, n = R.ms.length, all = d.members.length, final = n === all && n > 0 && R.priceOk;
+  var mn = function (m) { return ui.mask ? "위원 " + (d.members.indexOf(m) + 1) : memberName(d, m); };
+  var aggT = { all: "위원 전체 평균", total: "위원별 총점에서 최고·최저 1개씩 제외한 평균", item: "평가항목마다 최고·최저 1개씩 제외한 평균" }[d.opt.agg];
+  var why = [];
+  if (n < all) why.push("위원 " + all + "명 중 " + n + "명만 반영");
+  if (!R.priceOk) why.push("가격점수 확인 필요");
+  var h = '<div class="card"><div class="row between"><h2>종합 순위 <span class="tag ' + (final ? "ok" : "wait") + '">' + (final ? "집계 완료" : "잠정") + '</span></h2><span class="noprint row"><button type="button" class="btn small" data-act="csv">엑셀용 파일</button><button type="button" class="btn small" data-act="print">인쇄·PDF</button></span></div>';
+  h += '<p class="lead">' + esc(d.title || "사업명 미입력") + (d.date ? " · " + d.date : "") + (why.length ? "<br>" + why.join(", ") : "") + "</p>";
+  if (!n) return h + '<div class="note">아직 집계할 점수가 없습니다. 위원이 점수를 제출하면 순위가 나타납니다.</div></div>';
+  h += '<div class="tw"><table><thead><tr><th>순위</th><th class="l">업체</th><th>종합</th><th>기술 (' + d.opt.ratio + ")</th>" + (R.needPrice ? "<th>가격 (" + r2(100 - d.opt.ratio) + ")</th>" : "") + "<th>위원 평균 (" + R.M + ')</th><th class="l">판정</th></tr></thead><tbody>' + R.ranked.map(function (r) {
+    return "<tr" + (r.rank === 1 ? ' class="first"' : "") + '><td class="rank num">' + (r.rank || "-") + '</td><td class="l">' + esc(coName(d, r.c)) + '</td><td class="num">' + f2(r.total) + '</td><td class="num">' + f2(r.tech) + "</td>" + (R.needPrice ? '<td class="num">' + (r.priceOk ? f2(r.price) : '<span class="tag wait">미입력</span>') + "</td>" : "") + '<td class="num">' + f2(r.raw) + '</td><td class="l">' + (r.pass ? '<span class="tag ok">적격</span>' : '<span class="tag no">기준 미달</span>') + "</td></tr>"; }).join("") + "</tbody></table></div>";
+  h += '<p class="lead" style="margin:0">' + aggT + (d.opt.agg !== "all" && n < 3 ? " (3명 미만이라 지금은 전체 평균)" : "") + ". 기술 배점의 " + d.opt.cut + "% 이상이면 적격이며, 소수 둘째 자리로 반올림한 점수로 순위를 정합니다. 종합점수가 같으면 기술점수가 높은 업체가 앞섭니다.</p></div>";
+
+  h += '<div class="card"><div class="row between"><h2>위원별 총점</h2><label class="noprint row"><input type="checkbox" data-ch="mask"' + (ui.mask ? " checked" : "") + '>위원 이름 가리기</label></div><div class="tw"><table><thead><tr><th>위원</th>' + R.rows.map(function (r) { return "<th>" + esc(coName(d, r.c)) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+    d.members.map(function (m) {
+      var k = R.ms.indexOf(m), s = own(d.subs, m.id);
+      return "<tr><td>" + esc(mn(m)) + (s && s.edited ? ' <span class="tag edit">간사 편집</span>' : "") + "</td>" + (k < 0 ? '<td class="l" colspan="' + R.rows.length + '"><span class="tag ' + (s ? "no" : "wait") + '">' + (s ? "점수 확인 필요" : "미제출") + "</span></td>" : R.rows.map(function (r) { var cut = k === r.hi || k === r.lo; return '<td class="num">' + (cut ? '<span class="cut">' + f2(r.tot[k]) + "</span> <small>" + (k === r.hi ? "최고" : "최저") + "</small>" : f2(r.tot[k])) + "</td>"; }).join("")) + "</tr>"; }).join("") +
+    "</tbody><tfoot><tr><td>반영 평균</td>" + R.rows.map(function (r) { return '<td class="num">' + f2(r.raw) + "</td>"; }).join("") + "</tr></tfoot></table></div>" + (d.opt.agg === "total" && n >= 3 ? '<p class="lead" style="margin:0">줄을 그은 점수는 평균에서 뺀 최고점과 최저점입니다.</p>' : "") + "</div>";
+
+  h += '<div class="card"><h2>항목별 평균</h2><div class="tw"><table><thead><tr><th class="wrapc">평가항목</th><th>배점</th>' + R.rows.map(function (r) { return "<th>" + esc(coName(d, r.c)) + "</th>"; }).join("") + "</tr></thead><tbody>" + d.items.map(function (i, k) {
+    return '<tr><td class="wrapc">' + esc(itName(d, i)) + '</td><td class="num">' + i.max + "</td>" + R.rows.map(function (r) { return '<td class="num">' + f2(r.items[k]) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div></div>";
+
+  var ops = d.companies.map(function (c) {
+    var a = R.ms.filter(function (m) { return (own(d.subs[m.id].c, c.id) || "").trim(); });
+    return a.length ? '<div class="ops"><h3>' + esc(coName(d, c)) + "</h3>" + a.map(function (m) { return "<p><b>" + esc(mn(m)) + "</b> " + esc(d.subs[m.id].c[c.id]) + "</p>"; }).join("") + "</div>" : ""; }).join("");
+  if (ops) h += '<div class="card"><h2>평가 의견</h2>' + ops + "</div>";
+  h += '<div class="card sign"><h2>확인</h2><table><tbody>' + d.members.map(function (m) { return "<tr><td>평가위원 " + esc(mn(m)) + '</td><td style="width:40%">(서명)</td></tr>'; }).join("") + "<tr><td>간사</td><td>(서명)</td></tr></tbody></table></div>";
+  return h;
+}
+/* 간사: 제출 현황 */
+function statusView() {
+  var d = S, h = '<div class="card"><h2>위원 제출 현황</h2><div class="tw"><table><thead><tr><th>위원</th><th class="l">상태</th><th class="l tcol">제출 시각</th><th></th></tr></thead><tbody>' + d.members.map(function (m) {
+    var s = own(d.subs, m.id), ok = complete(d, s);
+    return "<tr><td>" + esc(memberName(d, m)) + '</td><td class="l"><span class="tag ' + (s ? (ok ? "ok" : "no") : "wait") + '">' + (s ? (ok ? "제출 완료" : "점수 확인 필요") : "미제출") + "</span>" + (s && s.edited ? ' <span class="tag edit">간사 편집</span>' : "") + '</td><td class="l num tcol">' + (s ? when(s.at) : "-") + '</td><td><button type="button" class="btn small" data-act="goEdit" data-v="' + m.id + '">' + (s ? "보기·편집" : "대신 입력") + "</button></td></tr>"; }).join("") + "</tbody></table></div></div>";
+  h += '<div class="card"><h2>위원이 각자 휴대폰에서 평가하기</h2><p class="lead">링크를 위원들에게 보내면 각자 기기에서 점수를 입력합니다. 위원이 보내온 제출 코드를 아래에 붙여 넣으면 결과에 합쳐집니다. 링크에는 사업명, 업체명, 위원 이름이 들어 있습니다.</p><button type="button" class="btn main" data-act="link">위원용 링크 보내기</button><div id="linkOut"></div></div>';
+  h += '<div class="card"><h2>제출 코드 받기</h2><label class="f">위원이 보낸 내용 (여러 명 것을 한꺼번에 붙여도 됩니다)<textarea id="paste" class="code"></textarea></label><div class="row" style="margin-top:10px"><button type="button" class="btn main" data-act="import">점수 가져오기</button></div><div id="impOut" role="status" style="margin-top:10px"></div></div>';
+  return h + '<div class="card"><h2>처리 기록</h2><ul class="log">' + (d.log.length ? d.log.slice().reverse().map(function (l) { return '<li><time class="num">' + when(l.at) + "</time>" + esc(l.t) + "</li>"; }).join("") : "<li>기록이 없습니다.</li>") + "</ul></div>";
+}
+async function importCodes() {
+  var text = $("paste").value.replace(/\s+/g, ""), out = [], n = 0, m, found = 0, list = [];
+  CODE.lastIndex = 0; while ((m = CODE.exec(text))) list.push(m);
+  var heads = (text.match(/PE1\./g) || []).length;
+  for (var k = 0; k < list.length; k++) {
+    found++; var o;
+    try { o = await unpack(list[k][1], list[k][2]); } catch (e) { out.push(["err", "손상된 코드가 1개 있습니다. 위원에게 다시 받아 주세요."]); continue; }
+    if (!o || o.k !== "sub" || o.e !== S.id) { out.push(["err", "다른 평가의 제출 코드라서 넣지 않았습니다."]); continue; }
+    var mem = okId(o.m) && byId(S.members, o.m); if (!mem) { out.push(["err", "위원 명단에 없는 사람의 코드라서 넣지 않았습니다."]); continue; }
+    var nm = memberName(S, mem), old = own(S.subs, mem.id), at = isNum(o.at) ? o.at : Date.now();
+    if (old && at <= old.at) { out.push(["warn", nm + ": 이미 반영했거나 더 오래된 코드라서 넣지 않았습니다."]); continue; }
+    if (old && !await ask(nm + " 위원의 점수를 바꿀까요?", "이미 제출된 점수가 있습니다. 새로 받은 점수로 바꿉니다." + (old.edited ? "\n간사가 편집한 내용도 사라집니다." : ""), "바꾸기")) { out.push(["warn", nm + ": 기존 점수를 그대로 두었습니다."]); continue; }
+    var x = cleanSheet(o); x.at = at; x.edited = false; S.subs[mem.id] = x; delete S.drafts[mem.id]; n++;
+    addLog(nm + " 위원 제출 코드 " + (old ? "다시 받음 (기존 점수 교체)" : "받음"));
+    out.push(complete(S, x) ? ["", nm + ": 점수를 반영했습니다."] : ["warn", nm + ": 받았지만 평가 설정이 바뀌어 빠진 항목이 있습니다. 새 링크로 다시 받거나 점수 편집에서 채워 주세요."]);
+  }
+  if (heads > found) out.push(["err", "끝까지 복사되지 않은 코드가 있습니다. 메시지 전체를 다시 복사해 주세요."]);
+  if (!heads) out.push(["err", "제출 코드를 찾지 못했습니다. 위원이 보낸 메시지 전체를 붙여 넣어 주세요."]);
+  if (n) { save(); render(); }
+  $("impOut").innerHTML = out.map(function (o) { return '<div class="note ' + o[0] + '" style="margin-bottom:6px">' + esc(o[1]) + "</div>"; }).join("");
+}
+/* 간사: 점수 편집 */
+function editView() {
+  var d = S; if (!byId(d.members, ui.editM)) ui.editM = d.members.length ? d.members[0].id : "";
+  if (!ui.editM || !d.items.length || !d.companies.length) return '<div class="note warn">평가 설정에서 위원, 업체, 항목을 먼저 등록해 주세요.</div>';
+  var s = own(d.subs, ui.editM);
+  return '<div class="card"><label class="f">편집할 위원<select data-ch="editM">' + d.members.map(function (m) { return '<option value="' + m.id + '"' + (m.id === ui.editM ? " selected" : "") + ">" + esc(memberName(d, m)) + (own(d.subs, m.id) ? "" : " (미제출)") + "</option>"; }).join("") + '</select></label><p class="lead" style="margin:10px 0 0">' + (s ? "바꾼 점수는 이전 점수, 사유와 함께 처리 기록에 남습니다." : "아직 제출하지 않은 위원입니다. 종이 평가표를 받은 경우 여기서 대신 입력할 수 있습니다.") + '</p><div class="tw"><table><thead><tr><th class="wrapc">평가항목</th><th>배점</th>' + d.companies.map(function (c) { return "<th>" + esc(coName(d, c)) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+    d.items.map(function (i) { return '<tr><td class="wrapc">' + esc(itName(d, i)) + '</td><td class="num">' + i.max + "</td>" + d.companies.map(function (c) {
+      var k = c.id + "." + i.id, v = k in ui.edits ? ui.edits[k] : getV(s, c.id, i.id);
+      return '<td><input type="number" inputmode="decimal" min="0" step="any" max="' + i.max + '" data-in="edit" data-c="' + c.id + '" data-i="' + i.id + '" value="' + (v == null ? "" : v) + '" aria-label="' + esc(coName(d, c) + " " + itName(d, i)) + '" class="' + (v != null && !validV(v, i.max) ? "bad" : "") + '"></td>'; }).join("") + "</tr>"; }).join("") +
+    '</tbody><tfoot><tr><td>합계</td><td class="num">' + maxSum(d) + "</td>" + d.companies.map(function (c) { return '<td class="num" id="et-' + c.id + '">' + editTotal(c.id) + "</td>"; }).join("") + '</tr></tfoot></table></div><label class="f">편집 사유 (필수)<input type="text" id="reason" data-in="reason" maxlength="100" value="' + esc(ui.reason) + '" placeholder="예: 위원 요청으로 오기 정정"></label><div class="row" style="margin-top:12px"><button type="button" class="btn main" data-act="saveEdit">편집 저장</button>' + (s ? '<button type="button" class="btn danger" data-act="reopen">제출 취소시키기</button>' : "") + "</div></div>";
+}
+function editVal(c, i) { var k = c + "." + i; return k in ui.edits ? ui.edits[k] : getV(own(S.subs, ui.editM), c, i); }
+function editTotal(c) { return r2(S.items.reduce(function (a, i) { return a + (editVal(c, i.id) || 0); }, 0)); }
+function saveEdit() {
+  var d = S, m = byId(d.members, ui.editM), old = own(d.subs, m.id), diff = [], bad = 0;
+  var x = { v: {}, c: old ? old.c : {}, at: old ? old.at : Date.now(), edited: true };
+  d.companies.forEach(function (c) { x.v[c.id] = {}; d.items.forEach(function (i) {
+    var v = editVal(c.id, i.id), o = getV(old, c.id, i.id);
+    if (!validV(v, i.max)) { bad++; var el = document.querySelector('[data-in=edit][data-c="' + c.id + '"][data-i="' + i.id + '"]'); el.classList.add("bad"); }
+    else { x.v[c.id][i.id] = v; if (o !== v) diff.push(coName(d, c) + " " + itName(d, i) + " " + (o == null ? "빈칸" : o) + "에서 " + v + "로"); }
+  }); });
+  if (bad) return toast("비었거나 배점을 넘은 점수가 " + bad + "개 있습니다.");
+  if (!diff.length) return toast("바뀐 점수가 없습니다.");
+  if (!ui.reason.trim()) { $("reason").classList.add("bad"); $("reason").focus(); return toast("편집 사유를 적어 주세요."); }
+  d.subs[m.id] = x; delete d.drafts[m.id];
+  var tail = " (사유: " + ui.reason.trim() + ")";
+  if (old) diff.forEach(function (t) { addLog("간사 편집 · " + memberName(d, m) + " 위원 " + t + tail); });
+  else addLog("간사 대신 입력 · " + memberName(d, m) + " 위원 점수 전체" + tail);
+  ui.edits = {}; ui.reason = ""; save(); render(); toast("저장했습니다. 종합 결과에 반영되었습니다.");
+}
+/* 간사: 설정 */
+function setupView() {
+  var d = S, M = maxSum(d);
+  var one = function (kind, arr, ph) { return arr.map(function (x) { return '<div class="setOne"><input type="text" maxlength="60" data-set="' + kind + '" data-id="' + x.id + '" value="' + esc(x.name) + '" placeholder="' + ph + '" aria-label="' + ph + '"><button type="button" class="x" data-act="del" data-k="' + kind + '" data-v="' + x.id + '" aria-label="' + esc(x.name || ph) + ' 삭제">×</button></div>'; }).join(""); };
+  var add = function (k, t) { return '<button type="button" class="btn small" data-act="add" data-k="' + k + '" style="margin-top:10px">' + t + "</button>"; };
+  var pm = r2(100 - d.opt.ratio);
+  return '<div class="card"><h2 style="margin-bottom:10px">기본 정보</h2><div class="grid2"><label class="f">사업명<input type="text" maxlength="120" data-set="title" value="' + esc(d.title) + '"></label><label class="f">평가일<input type="date" data-set="date" value="' + d.date + '"></label></div></div>' +
+    '<div class="card"><h2>평가항목과 배점</h2><p class="lead">배점 합계 <b class="num" id="mx">' + M + '</b>점</p><div class="stack">' + d.items.map(function (i) { return '<div class="setItem"><input class="c1" type="text" maxlength="40" data-set="cat" data-id="' + i.id + '" value="' + esc(i.cat) + '" placeholder="구분" aria-label="구분"><input type="text" maxlength="100" data-set="item" data-id="' + i.id + '" value="' + esc(i.name) + '" placeholder="평가항목" aria-label="평가항목"><input type="number" inputmode="decimal" min="0" step="any" data-set="max" data-id="' + i.id + '" value="' + (i.max || "") + '" placeholder="배점" aria-label="배점"><button type="button" class="x" data-act="del" data-k="items" data-v="' + i.id + '" aria-label="' + esc(i.name || "항목") + ' 삭제">×</button></div>'; }).join("") + "</div>" + add("items", "항목 추가") + "</div>" +
+    '<div class="grid2"><div class="card"><h2 style="margin-bottom:10px">업체</h2><div class="stack">' + one("companies", d.companies, "업체명") + "</div>" + add("companies", "업체 추가") + '</div><div class="card"><h2 style="margin-bottom:10px">평가위원</h2><div class="stack">' + one("members", d.members, "위원 이름") + "</div>" + add("members", "위원 추가") + "</div></div>" +
+    '<div class="card"><h2>종합 방법</h2><p class="lead">처음 값은 예시입니다. 실제 평가에서는 제안요청서와 적용 규정에 맞게 바꾸세요.</p><div class="grid2"><label class="f">위원 점수 평균<select data-set="agg">' + [["total", "총점의 최고·최저 1개씩 제외"], ["item", "항목마다 최고·최저 1개씩 제외"], ["all", "전체 평균"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === d.opt.agg ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + '</select></label><label class="f">적격 기준 (기술 배점의 %)<input type="number" inputmode="decimal" min="0" max="100" step="any" data-set="cut" value="' + d.opt.cut + '"></label><label class="f">기술 비중 (100점 중)<input type="number" inputmode="decimal" min="1" max="100" step="any" data-set="ratio" value="' + d.opt.ratio + '"></label></div>' +
+    (pm > 0 ? '<h3 style="margin:16px 0 8px">가격점수 (' + pm + '점 만점, 따로 계산한 점수를 입력)</h3><div class="grid2">' + d.companies.map(function (c) { return '<label class="f">' + esc(coName(d, c)) + '<input type="number" inputmode="decimal" min="0" max="' + pm + '" step="any" data-set="price" data-id="' + c.id + '" value="' + (c.price == null ? "" : c.price) + '" class="' + (c.price != null && !validV(c.price, pm) ? "bad" : "") + '"></label>'; }).join("") + "</div>" : "") + "</div>" +
+    '<div class="card"><h2>자료 관리</h2><p class="lead">브라우저 기록을 지우면 평가 자료도 사라지니 백업 파일을 받아 두세요.</p><div class="row"><button type="button" class="btn" data-act="backup">백업 받기</button><button type="button" class="btn" data-act="restore">백업 불러오기</button><button type="button" class="btn" data-act="fresh">새 평가 만들기</button><button type="button" class="btn" data-act="sample">예시로 되돌리기</button></div><input type="file" id="file" accept=".json,application/json" hidden></div>';
+}
+function setField(el) {
+  var k = el.dataset.set, id = el.dataset.id, v = el.value, d = S, n = toNum(v), before = JSON.stringify(d.opt) + JSON.stringify(d.items) + JSON.stringify(d.companies);
+  if (k === "title" || k === "date") d[k] = v.trim();
+  else if (k === "cat") byId(d.items, id).cat = v.trim();
+  else if (k === "item") byId(d.items, id).name = v.trim();
+  else if (k === "max") { if (n == null || n <= 0) { el.classList.add("bad"); byId(d.items, id).max = 0; } else { el.classList.remove("bad"); byId(d.items, id).max = n; } $("mx").textContent = maxSum(d); }
+  else if (k === "companies" || k === "members") byId(d[k], id).name = v.trim();
+  else if (k === "agg") d.opt.agg = v;
+  else if (k === "price") { byId(d.companies, id).price = n; el.classList.toggle("bad", n != null && !validV(n, r2(100 - d.opt.ratio))); }
+  else if (k === "cut" || k === "ratio") { if (n == null || n > 100 || n < (k === "ratio" ? 1 : 0)) { el.classList.add("bad"); return toast("0에서 100 사이로 적어 주세요."); } el.classList.remove("bad"); d.opt[k] = n; }
+  if (Object.keys(d.subs).length && before !== JSON.stringify(d.opt) + JSON.stringify(d.items) + JSON.stringify(d.companies)) {
+    var label = { cat: "항목 구분", item: "항목 이름", max: "배점", companies: "업체명", agg: "평균 방법", price: "가격점수", cut: "적격 기준", ratio: "기술 비중" }[k];
+    var who = k === "price" || k === "companies" ? " " + coName(d, byId(d.companies, id)) : k === "max" ? " " + itName(d, byId(d.items, id)) : "";
+    addLog("설정 변경 · " + label + who + ": " + (el.tagName === "SELECT" ? el.selectedOptions[0].textContent : v || "빈칸"));
+  }
+  save(); $("subtitle").textContent = (d.title || "사업명 미입력") + (d.date ? " · 평가일 " + d.date : "");
+  if (k === "ratio") { var y = scrollY; setTimeout(function () { if (ui.role === "admin" && ui.tab === "setup" && !J) { render(); scrollTo(0, y); } }, 150); }
+}
+function download(name, text, type) {
+  var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+}
+var fileName = function () { return (S.title || "제안서평가").replace(/[\\/:*?"<>|]/g, "").slice(0, 40); };
+function csv() {
+  var d = S, R = compute(d), q = function (v) { if (typeof v === "number") return String(v); v = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  var num = function (n) { return n == null ? "" : r2(n); }, cos = R.rows.map(function (r) { return coName(d, r.c); });
+  var mn = function (m) { return ui.mask ? "위원 " + (d.members.indexOf(m) + 1) : memberName(d, m); };
+  var L = [["제안서 평가 종합", d.title], ["평가일", d.date], ["반영 위원", R.ms.length + "명 / " + d.members.length + "명"], [], ["순위", "업체", "종합", "기술", "가격", "위원 평균", "판정"]];
+  R.ranked.forEach(function (r) { L.push([r.rank || "", coName(d, r.c), num(r.total), num(r.tech), R.needPrice ? num(r.price) : "", num(r.raw), r.raw == null ? "" : r.pass ? "적격" : "기준 미달"]); });
+  L.push([], ["항목별 평균", "배점"].concat(cos)); d.items.forEach(function (i, k) { L.push([itName(d, i), i.max].concat(R.rows.map(function (r) { return num(r.items[k]); }))); });
+  L.push([], ["위원", "평가항목", "배점"].concat(cos));
+  R.ms.forEach(function (m) { d.items.forEach(function (i) { L.push([mn(m), itName(d, i), i.max].concat(d.companies.map(function (c) { return getV(d.subs[m.id], c.id, i.id); }))); }); L.push([mn(m), "합계", R.M].concat(d.companies.map(function (c) { return coTotal(d, d.subs[m.id], c.id); }))); });
+  download(fileName() + "_평가종합.csv", "\ufeff" + L.map(function (r) { return r.map(q).join(","); }).join("\r\n"), "text/csv;charset=utf-8");
+}
+async function makeLink() {
+  var d = S;
+  if (!d.items.length || d.items.some(function (i) { return !i.max; }) || !d.companies.length || !d.members.length) { return toast("평가 설정에서 항목의 배점, 업체, 위원을 먼저 채워 주세요."); }
+  var cfg = cleanConfig(d); cfg.companies.forEach(function (c) { c.price = null; });
+  var url = location.href.split("#")[0] + "#" + await pack({ k: "cfg", cfg: cfg });
+  $("linkOut").innerHTML = '<label class="f" style="margin-top:12px">위원용 링크<textarea class="code" readonly>' + esc(url) + '</textarea></label><button type="button" class="btn small" data-act="copyLink" style="margin-top:8px">링크 복사</button>';
+  $("linkOut").dataset.url = url;
+  await share("[제안서 평가] " + d.title + "\n아래 링크에서 점수를 입력한 뒤 제출 코드를 간사에게 보내 주세요.\n" + url, "위원에게 보낼 안내와 링크를 복사했습니다.");
+}
+function replaceAll(d, msg) { S = d; ui.edits = {}; ui.reason = ""; ui.member = ui.editM = ui.co = ""; ui.miss = false; save(); render(); toast(msg); }
+
+/* ---------- 사건 처리 ---------- */
+async function leaveEdit() { if (!Object.keys(ui.edits).length) return true; if (await ask("저장하지 않은 편집이 있습니다", "이 화면을 벗어나면 바꾼 점수가 사라집니다.", "버리고 이동")) { ui.edits = {}; ui.reason = ""; return true; } return false; }
+var acts = {
+  role: async function (b) { if (b.dataset.v !== ui.role && !await leaveEdit()) return; ui.role = b.dataset.v; ui.miss = false; render(); },
+  tab: async function (b) { if (b.dataset.v !== ui.tab && !await leaveEdit()) return; ui.tab = b.dataset.v; render(); },
+  co: function (b) { ui.co = b.dataset.v; render(); },
+  chip: function (b) { var v = Number(b.dataset.v), i = b.dataset.i; $("s-" + i).value = v; setScore(i, v); var n = document.querySelector("#ch-" + i + ' [aria-pressed="true"]'); if (n) n.focus({ preventScroll: true }); },
+  submit: submit,
+  unsubmit: async function () { var m = byId(S.members, ui.member); if (!await ask("제출을 취소할까요?", "다시 제출할 때까지 종합 결과에서 빠집니다.", "제출 취소")) return; S.drafts[m.id] = cleanSheet(S.subs[m.id]); delete S.subs[m.id]; addLog(memberName(S, m) + " 위원이 제출을 취소함"); save(); render(); },
+  sendCode: function () { return share(ui.code, "제출 코드를 복사했습니다. 간사에게 붙여 넣어 보내 주세요."); },
+  copyCode: async function () { toast(await copy(ui.code) ? "복사했습니다. 간사에게 보내 주세요." : "복사하지 못했습니다. 글을 길게 눌러 직접 복사해 주세요."); },
+  goEdit: function (b) { ui.editM = b.dataset.v; ui.tab = "edit"; ui.edits = {}; render(); window.scrollTo(0, 0); },
+  link: makeLink,
+  copyLink: async function () { toast(await copy($("linkOut").dataset.url) ? "링크를 복사했습니다." : "복사하지 못했습니다."); },
+  "import": importCodes,
+  saveEdit: saveEdit,
+  reopen: async function () { var m = byId(S.members, ui.editM); if (!await ask(memberName(S, m) + " 위원의 제출을 취소할까요?", "종합 결과에서 빠지고 위원이 다시 제출해야 합니다.", "제출 취소")) return; S.drafts[m.id] = cleanSheet(S.subs[m.id]); delete S.subs[m.id]; ui.edits = {}; addLog("간사가 " + memberName(S, m) + " 위원의 제출을 취소함"); save(); render(); },
+  add: function (b) { var k = b.dataset.k, x = { id: uid(), name: "" }; if (S[k].length >= 60) return toast("60개까지 넣을 수 있습니다."); if (k === "items") { x.cat = S.items.length ? S.items[S.items.length - 1].cat : ""; x.max = 0; } if (k === "companies") x.price = null; S[k].push(x); save(); var y = scrollY; render(); scrollTo(0, y); var el = document.querySelector('[data-id="' + x.id + '"]' + (k === "items" ? '[data-set="item"]' : "")); if (el) el.focus(); },
+  del: async function (b) {
+    var k = b.dataset.k, x = byId(S[k], b.dataset.v), has = k === "members" ? own(S.subs, x.id) : Object.keys(S.subs).length, nm = x.name || "이름 없는 칸";
+    if (has && !await ask("'" + nm + "' 삭제", "이미 제출된 점수도 결과에서 빠집니다.", "삭제")) return;
+    S[k] = S[k].filter(function (y) { return y !== x; }); if (k === "members") { delete S.subs[x.id]; delete S.drafts[x.id]; } if (has) addLog("설정 변경 · '" + nm + "' 삭제"); save(); var y = scrollY; render(); scrollTo(0, y);
+  },
+  csv: csv, print: function () { window.print(); },
+  backup: function () { download(fileName() + "_백업.json", JSON.stringify(S), "application/json"); },
+  restore: function () { $("file").click(); },
+  fresh: async function () { if (await ask("새 평가를 만들까요?", "지금 있는 평가 자료가 모두 지워집니다. 필요하면 먼저 백업을 받아 두세요.", "새로 만들기")) replaceAll(blank(), "새 평가를 만들었습니다. 사업명부터 적어 주세요."); },
+  sample: async function () { if (await ask("예시로 되돌릴까요?", "지금 있는 평가 자료가 모두 지워지고 가상 예시가 들어갑니다.", "되돌리기")) replaceAll(sample(), "예시 자료를 넣었습니다."); }
+};
+document.addEventListener("click", function (e) { var b = e.target.closest("[data-act]"); if (b && !b.disabled) acts[b.dataset.act](b); });
+document.addEventListener("input", function (e) {
+  var t = e.target, k = t.dataset.in; if (!k) return;
+  if (k === "score") setScore(t.dataset.i, toNum(t.value));
+  else if (k === "cmt") { var s = mySheet(); if (s) { s.c[ui.co] = t.value; staleCode(); J ? saveJ() : save(); } }
+  else if (k === "edit") { var v = toNum(t.value), c = t.dataset.c, i = t.dataset.i; if (v === getV(own(S.subs, ui.editM), c, i)) delete ui.edits[c + "." + i]; else ui.edits[c + "." + i] = v; t.classList.toggle("bad", v != null && !validV(v, byId(S.items, i).max)); $("et-" + c).textContent = editTotal(c); }
+  else if (k === "reason") { ui.reason = t.value; t.classList.remove("bad"); }
+});
+document.addEventListener("change", async function (e) {
+  var t = e.target, k = t.dataset.ch;
+  if (t.dataset.set) return setField(t);
+  if (k === "me") { ui.miss = false; if (J) { J.me = t.value; staleCode(); saveJ(); } else { ui.member = t.value; ui.co = ""; } render(); }
+  else if (k === "editM") { var v = t.value; if (await leaveEdit()) ui.editM = v; render(); }
+  else if (k === "mask") { ui.mask = t.checked; var y = scrollY; render(); scrollTo(0, y); }
+  else if (t.id === "file" && t.files[0]) {
+    var d = null; try { d = cleanState(JSON.parse(await t.files[0].text())); } catch (x) {} t.value = "";
+    if (!d) return toast("이 앱의 백업 파일이 아닙니다.");
+    if (await ask("백업을 불러올까요?", "지금 있는 평가 자료가 백업 내용으로 바뀝니다.\n" + (d.title || "사업명 없음"), "불러오기")) replaceAll(d, "백업을 불러왔습니다.");
+  }
+});
+document.addEventListener("wheel", function () { var a = document.activeElement; if (a && a.type === "number") a.blur(); }, { passive: true });
+
+async function start() {
+  J = null; ui.code = ""; ui.miss = false; ui.co = "";
+  if (location.hash.length > 1) {
+    CODE.lastIndex = 0; var m = CODE.exec(location.hash), cfg = null;
+    try { var o = await unpack(m[1], m[2]); if (o.k === "cfg") cfg = cleanConfig(o.cfg); } catch (e) {}
+    if (!cfg) { $("roles").hidden = true; $("main").innerHTML = '<div class="note err" style="margin-top:18px">링크가 끝까지 복사되지 않았습니다. 간사에게 링크를 다시 받아 주세요.</div>'; return; }
+    var old = load(MKEY + cfg.id) || {};
+    J = { cfg: cfg, me: okId(old.me) && byId(cfg.members, old.me) ? old.me : "", draft: cleanSheet(old.draft), sentAt: old.sentAt || 0 };
+  }
+  render();
+}
+window.addEventListener("hashchange", start);
+start();
+})();
+</script>
+</body>
+</html>
