@@ -310,3 +310,10 @@ section[id], h2[id], h3[id] { scroll-margin-top: 150px; }
 .rules-pdf:hover { background: var(--blue-light); }
 .rules-head span { display: block; }
 @media (max-width: 600px) { .app-thumb { aspect-ratio: 16 / 5; font-size: 32px; } }
+
+/* 동호회 소개: 로고의 의미 */
+.logo-meaning { display: grid; grid-template-columns: 1fr 2fr; gap: 32px; align-items: center; }
+.logo-meaning .logo-box { display: flex; justify-content: center; border: 1px solid var(--line); border-radius: var(--radius); padding: 32px; }
+.logo-meaning .logo-box img { width: 160px; height: 160px; }
+.logo-meaning .slogan { font-size: 20px; font-weight: 700; color: var(--navy); line-height: 1.5; margin-bottom: 14px; }
+@media (max-width: 960px) { .logo-meaning { grid-template-columns: 1fr; gap: 20px; } }
