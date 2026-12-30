@@ -317,3 +317,18 @@ section[id], h2[id], h3[id] { scroll-margin-top: 150px; }
 .logo-meaning .logo-box img { width: 160px; height: 160px; }
 .logo-meaning .slogan { font-size: 20px; font-weight: 700; color: var(--navy); line-height: 1.5; margin-bottom: 14px; }
 @media (max-width: 960px) { .logo-meaning { grid-template-columns: 1fr; gap: 20px; } }
+
+/* 유튜브 활용 앱 개발 방법 */
+#howto { padding-bottom: 0; }
+#howto .steps { margin: 0 0 20px; }
+#howto .steps li { color: var(--gray-700); font-size: 15px; }
+.yt-link { color: var(--blue); font-weight: 700; text-decoration: underline; }
+.yt-table { margin-top: 16px; }
+.yt-table td:first-child { font-weight: 700; color: var(--navy); }
+.yt-code { position: relative; margin: 16px 0; }
+.yt-code pre { background: var(--gray-100); border: 1px solid var(--line); border-radius: var(--radius); padding: 56px 20px 20px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; }
+#code-text { font-family: Consolas, Menlo, monospace; white-space: pre; overflow-x: auto; }
+.yt-copy { position: absolute; top: 12px; right: 12px; background: var(--navy); color: #fff; border: 0; border-radius: var(--radius); padding: 7px 16px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.yt-src { margin-top: 40px; font-size: 14px; }
+.yt-src ul { margin-top: 8px; }
+.content code { background: var(--gray-100); padding: 1px 5px; border-radius: 2px; font-size: 0.92em; overflow-wrap: anywhere; }
