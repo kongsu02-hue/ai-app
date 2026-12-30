@@ -12,7 +12,7 @@
 | `notice.html` | 공지사항, 자료실, 자주 묻는 질문 |
 | `rules.html` | 회칙 전문 (7장 29조, 부칙) |
 | `join.html` | 모집 안내(D-day), 가입 안내, 가입 신청서 |
-| `youtube-app.html` | 생성형 AI를 이용한 유튜브 활용 앱 개발 방법 (메인 시연장 위에서 연결) |
+| `youtube-app.html` | 챗GPT·클로드에게 말로 만드는 유튜브 활용 앱 개발 방법 (메인 시연장 위에서 연결) |
 | `login.html`, `signup.html`, `mypage.html` | 로그인, 회원가입, 내 정보 (Firebase 인증) |
 | `assets/auth.js`, `assets/firebase-config.js` | 로그인 기능 코드와 Firebase 설정값 |
 | `assets/apps.js` | 메인 "시연장"에 보일 앱과 시연 링크 목록 |
