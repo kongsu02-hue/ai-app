@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="원 AI 앱 개발 동호회 시연장 · 튜브 런처">
+<title>튜브 런처</title>
+<meta name="apple-mobile-web-app-title" content="튜브 런처">
+<meta name="theme-color" content="#16131a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* Layout: one-column phone launcher — search on top, big shortcut tiles, recent searches, setup notes */
+:root{
+  color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f6f3f1; --surface:#ffffff; --fg:#1c1820; --muted:#6c6470; --line:#e4dedb;
+  --accent:#e2471f; --accent-fg:#ffffff;
+  --font:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#16131a; --surface:#221e27; --fg:#f1ecef; --muted:#a39aa6; --line:#342e3a;
+  --accent:#ff6a3d; --accent-fg:#1a0d08; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#16131a; --surface:#221e27; --fg:#f1ecef; --muted:#a39aa6; --line:#342e3a;
+  --accent:#ff6a3d; --accent-fg:#1a0d08; color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.55}
+.wrap{max-width:520px;margin:0 auto;padding-block:20px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:22px}
+header{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--accent);display:grid;place-items:center;flex:none}
+.logo svg{width:18px;height:18px;fill:var(--accent-fg)}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+header p{margin:0;color:var(--muted);font-size:13px}
+form{display:flex;gap:8px}
+input[type=search]{flex:1;min-width:0;font:inherit;font-size:16px;padding:13px 14px;border-radius:12px;
+  border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+input[type=search]:focus{outline:2px solid var(--accent);outline-offset:1px}
+button,.tile{font:inherit;cursor:pointer}
+.go{border:0;border-radius:12px;padding:0 18px;background:var(--accent);color:var(--accent-fg);font-weight:700}
+.go:focus-visible,.tile:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.06em;margin:0 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:14px;background:var(--surface);
+  border:1px solid var(--line);color:var(--fg);text-decoration:none;text-align:left}
+.tile b{font-size:15px}
+.tile span{font-size:12px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:6px 12px;font-size:13px}
+.empty{color:var(--muted);font-size:13px;margin:0}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;border-radius:9px;padding:9px 6px;background:transparent;color:var(--muted);font-size:13px;font-weight:600;word-break:keep-all}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.hint{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+summary{font-weight:600;cursor:pointer}
+details ol{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.clear{border:0;background:none;color:var(--muted);font-size:12px;text-decoration:underline;padding:0;margin-left:auto}
+.row{display:flex;align-items:baseline}
+.back{color:var(--muted);font-size:13px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></div>
+    <div>
+      <h1>튜브 런처</h1>
+      <p>Brave로 유튜브를 바로 여는 홈 화면 앱</p>
+    </div>
+  </header>
+
+  <form id="f">
+    <input id="q" type="search" placeholder="유튜브에서 검색" autocomplete="off" enterkeyhint="search" aria-label="검색어">
+    <button class="go" type="submit">검색</button>
+  </form>
+
+  <section>
+    <p class="label">바로가기</p>
+    <div class="tiles">
+      <a class="tile" data-path="/" href="https://m.youtube.com/"><b>홈</b><span>추천 영상</span></a>
+      <a class="tile" data-path="/feed/subscriptions" href="https://m.youtube.com/feed/subscriptions"><b>구독</b><span>새 업로드</span></a>
+      <a class="tile" data-path="/feed/history" href="https://m.youtube.com/feed/history"><b>시청 기록</b><span>이어 보기</span></a>
+      <a class="tile" data-path="/feed/playlists" href="https://m.youtube.com/feed/playlists"><b>재생목록</b><span>저장한 목록</span></a>
+    </div>
+  </section>
+
+  <section>
+    <div class="row"><p class="label">최근 검색</p><button class="clear" id="clr" type="button">지우기</button></div>
+    <div class="chips" id="recent"></div>
+  </section>
+
+  <section>
+    <p class="label">여는 방식</p>
+    <div class="seg" role="group" aria-label="여는 방식">
+      <button type="button" id="m-here" data-mode="here">이 브라우저</button>
+      <button type="button" id="m-android" data-mode="android">Brave (안드로이드)</button>
+      <button type="button" id="m-ios" data-mode="ios">Brave (아이폰)</button>
+    </div>
+    <p class="hint" id="hint"></p>
+  </section>
+
+  <details>
+    <summary>홈 화면에 앱으로 설치하기</summary>
+    <ol>
+      <li>이 페이지 링크를 <b>Brave 브라우저</b>에서 엽니다.</li>
+      <li>안드로이드: 메뉴(⋮) → <b>홈 화면에 추가</b><br>아이폰: 공유 버튼 → <b>홈 화면에 추가</b></li>
+      <li>여는 방식은 <b>이 브라우저</b>로 두면 모든 영상이 Brave 안에서 열립니다.</li>
+      <li>유튜브 앱이 대신 열리면 Brave 설정에서 <b>앱에서 링크 열기</b>를 끄세요.</li>
+    </ol>
+  </details>
+
+  <a class="back" href="../index.html#demo">시연장 목록으로 돌아가기</a>
+</div>
+
+<script>
+(function(){
+  var KEY_MODE='tl-mode', KEY_RECENT='tl-recent';
+  function get(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
+  function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+  var mode=get(KEY_MODE,'here');
+  var recent=get(KEY_RECENT,['로파이 음악','뉴스 라이브','요리 레시피']);
+  var hints={
+    here:'지금 열린 브라우저에서 엽니다. Brave에서 설치했다면 이 방식이 가장 확실해요.',
+    android:'Brave 앱을 지정해서 엽니다. 동작하지 않으면 "이 브라우저"로 바꿔 주세요.',
+    ios:'Brave 앱으로 전달합니다. 동작하지 않으면 "이 브라우저"로 바꿔 주세요.'
+  };
+
+  function build(url){
+    if(mode==='android'){
+      return 'intent://'+url.replace(/^https:\/\//,'')+'#Intent;scheme=https;package=com.brave.browser;end';
+    }
+    if(mode==='ios'){
+      return 'brave://open-url?url='+encodeURIComponent(url);
+    }
+    return url;
+  }
+  function open(url){
+    var a=document.createElement('a');
+    a.href=build(url); a.target=mode==='here'?'_blank':'_self'; a.rel='noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  function renderMode(){
+    document.querySelectorAll('.seg button').forEach(function(b){
+      b.setAttribute('aria-pressed', b.dataset.mode===mode?'true':'false');
+    });
+    document.getElementById('hint').textContent=hints[mode];
+    document.querySelectorAll('.tile').forEach(function(t){
+      t.href=build('https://m.youtube.com'+t.dataset.path);
+      t.target=mode==='here'?'_blank':'_self'; t.rel='noopener';
+    });
+  }
+  function renderRecent(){
+    var box=document.getElementById('recent'); box.innerHTML='';
+    if(!recent.length){var p=document.createElement('p');p.className='empty';p.textContent='검색하면 여기에 쌓여요.';box.appendChild(p);return}
+    recent.forEach(function(term){
+      var b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=term;
+      b.onclick=function(){search(term)}; box.appendChild(b);
+    });
+  }
+  function search(term){
+    term=term.trim(); if(!term) return;
+    recent=[term].concat(recent.filter(function(t){return t!==term})).slice(0,8);
+    set(KEY_RECENT,recent); renderRecent();
+    open('https://m.youtube.com/results?search_query='+encodeURIComponent(term));
+  }
+
+  document.getElementById('f').addEventListener('submit',function(e){
+    e.preventDefault(); var q=document.getElementById('q'); search(q.value); q.value='';
+  });
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.onclick=function(){mode=b.dataset.mode; set(KEY_MODE,mode); renderMode()};
+  });
+  document.getElementById('clr').onclick=function(){recent=[];set(KEY_RECENT,recent);renderRecent()};
+
+  renderMode(); renderRecent();
+})();
+</script>
+</body>
+</html>
